@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:harry_fitness_app/main.dart';
+import 'package:idemandfitness_app/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -13,7 +13,7 @@ void main() {
   });
 
   testWidgets('App renders without crashing', (WidgetTester tester) async {
-    await tester.pumpWidget(const HarryFitnessApp());
+    await tester.pumpWidget(const IDemandFitnessApp());
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 }
