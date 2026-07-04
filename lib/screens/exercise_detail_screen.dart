@@ -4,6 +4,8 @@ import '../models/exercise.dart';
 import '../models/program.dart';
 import '../providers/workout_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/launch_video.dart';
+import '../widgets/muscle_diagram.dart';
 
 /// Drill-down for a single planned exercise: prescription (sets, reps,
 /// weight, rest), notes, target muscles, and how-to instructions.
@@ -69,8 +71,18 @@ class ExerciseDetailScreen extends StatelessWidget {
           icon: Icon(Icons.arrow_back, color: c.ink),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(exercise.name,
-            style: Theme.of(context).textTheme.titleMedium),
+        title: Text(
+          exercise.name,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        actions: [
+          if (exercise.videoUrl != null)
+            IconButton(
+              icon: Icon(Icons.play_circle_outline, color: c.ink),
+              tooltip: 'Watch demo video',
+              onPressed: () => launchVideoUrl(context, exercise.videoUrl!),
+            ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
@@ -82,11 +94,12 @@ class ExerciseDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('PRESCRIPTION',
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(letterSpacing: 1.0)),
+                  Text(
+                    'WORKOUT DETAILS',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -94,10 +107,13 @@ class ExerciseDetailScreen extends StatelessWidget {
                       _Stat(label: 'Reps', value: '${planned.reps}'),
                       _Stat(label: 'Weight', value: weightText ?? '—'),
                       _Stat(
-                          label: 'Rest',
-                          value: planned.restSeconds != null
-                              ? _fmtRest(planned.restSeconds!)
-                              : '—'),
+                        label: 'Rest',
+                        value: planned.restSeconds != null
+                            ? _fmtRest(planned.restSeconds!)
+                            : '—',
+                      ),
+                      if (planned.tempo != null)
+                        _Stat(label: 'Tempo', value: planned.tempo!),
                     ],
                   ),
                   if (planned.notes != null) ...[
@@ -105,9 +121,9 @@ class ExerciseDetailScreen extends StatelessWidget {
                     Text(
                       planned.notes!,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontStyle: FontStyle.italic,
-                            color: c.faint,
-                          ),
+                        fontStyle: FontStyle.italic,
+                        color: c.faint,
+                      ),
                     ),
                   ],
                 ],
@@ -123,11 +139,18 @@ class ExerciseDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('MUSCLES',
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(letterSpacing: 1.0)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'MUSCLES',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                      ),
+                      _EquipmentBadge(equipment: exercise.equipment),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     exercise.primaryMuscles.map(_muscleName).join(', '),
@@ -146,6 +169,12 @@ class ExerciseDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
+          MuscleDiagramCard(
+            primaryMuscles: exercise.primaryMuscles,
+            secondaryMuscles: exercise.secondaryMuscles,
+          ),
+          const SizedBox(height: 12),
+
           // Instructions
           if (exercise.instructions != null)
             Card(
@@ -154,18 +183,18 @@ class ExerciseDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('HOW TO',
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelSmall
-                            ?.copyWith(letterSpacing: 1.0)),
+                    Text(
+                      'HOW TO',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       exercise.instructions!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(height: 1.5),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(height: 1.5),
                     ),
                   ],
                 ),
@@ -193,6 +222,31 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value, style: Theme.of(context).textTheme.titleMedium),
         ],
+      ),
+    );
+  }
+}
+
+class _EquipmentBadge extends StatelessWidget {
+  final Equipment equipment;
+  const _EquipmentBadge({required this.equipment});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.fill,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        equipment.label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: c.muted,
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:uuid/uuid.dart';
 import '../data/program_json.dart';
 import '../models/body_weight.dart';
 import '../models/program.dart';
@@ -26,29 +27,38 @@ class DatabaseService {
 
   Future<Database> _initDb() async {
     final path = join(await getDatabasesPath(), 'idemand_fitness.db');
-    return openDatabase(path, version: 1, onCreate: (db, v) async {
-      await db.execute('''
+    return openDatabase(
+      path,
+      version: 2,
+      onCreate: (db, v) async {
+        await db.execute('''
         CREATE TABLE sessions (
           id TEXT PRIMARY KEY, program_id TEXT, workout_day_id TEXT,
           date TEXT, is_complete INTEGER DEFAULT 0
         )''');
-      await db.execute('''
+        await db.execute('''
         CREATE TABLE set_logs (
           id TEXT PRIMARY KEY, session_id TEXT, exercise_id TEXT,
           set_number INTEGER, weight REAL, reps INTEGER, notes TEXT,
-          completed_at TEXT
+          completed_at TEXT, rpe INTEGER
         )''');
-      await db.execute('''
+        await db.execute('''
         CREATE TABLE rest_logs (
           id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT,
           exercise_id TEXT, set_number INTEGER, rest_seconds INTEGER
         )''');
-      await db.execute('''
+        await db.execute('''
         CREATE TABLE rest_recommendations (
           program_id TEXT, exercise_id TEXT, recommended_seconds INTEGER,
           PRIMARY KEY (program_id, exercise_id)
         )''');
-    });
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE set_logs ADD COLUMN rpe INTEGER');
+        }
+      },
+    );
   }
 
   // ─── SharedPreferences helpers (web) ────────────────────────────────────────
@@ -106,6 +116,7 @@ class DatabaseService {
                   'reps': s.reps,
                   'notes': s.notes,
                   'completed_at': s.completedAt.toIso8601String(),
+                  'rpe': s.rpe,
                 })
             .toList(),
         'rests': session.rests
@@ -132,7 +143,7 @@ class DatabaseService {
             'id': s.id, 'session_id': session.id,
             'exercise_id': s.exerciseId, 'set_number': s.setNumber,
             'weight': s.weight, 'reps': s.reps, 'notes': s.notes,
-            'completed_at': s.completedAt.toIso8601String(),
+            'completed_at': s.completedAt.toIso8601String(), 'rpe': s.rpe,
           }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         for (final r in session.rests) {
@@ -193,6 +204,7 @@ class DatabaseService {
                           reps: sl['reps'],
                           notes: sl['notes'],
                           completedAt: DateTime.parse(sl['completed_at']),
+                          rpe: sl['rpe'],
                         ))
                     .toList(),
                 rests: (s['rests'] as List)
@@ -227,6 +239,7 @@ class DatabaseService {
                 setNumber: r['set_number'] as int, weight: r['weight'] as double,
                 reps: r['reps'] as int, notes: r['notes'] as String?,
                 completedAt: DateTime.parse(r['completed_at'] as String),
+                rpe: r['rpe'] as int?,
               )).toList(),
           rests: restRows.map((r) => RestLog(
                 exerciseId: r['exercise_id'] as String,
@@ -239,23 +252,64 @@ class DatabaseService {
     }
   }
 
-  Future<int> getSessionsThisWeek() async {
-    final sessions = await getCompletedSessions();
+  Future<int> getSessionsThisWeek() async =>
+      sessionsThisWeekFrom(await getCompletedSessions());
+
+  int sessionsThisWeekFrom(List<WorkoutSession> sessions) {
     final now = DateTime.now();
     final startOfWeek = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
     return sessions.where((s) => s.date.isAfter(startOfWeek)).length;
   }
 
-  Future<bool> hasCompletedSessionForProgram(String programId) async {
-    final sessions = await getCompletedSessions();
-    return sessions.any((s) => s.programId == programId);
+  Future<int> getSessionsThisMonth() async =>
+      sessionsThisMonthFrom(await getCompletedSessions());
+
+  int sessionsThisMonthFrom(List<WorkoutSession> sessions) {
+    final now = DateTime.now();
+    final startOfMonth = DateTime(now.year, now.month, 1);
+    return sessions.where((s) => s.date.isAfter(startOfMonth)).length;
   }
+
+  /// Consecutive days (counting back from today) with at least one
+  /// completed session. A missed "today" doesn't break the streak as
+  /// long as yesterday was covered — it just means today hasn't been
+  /// logged yet.
+  Future<int> getWorkoutStreak() async =>
+      workoutStreakFrom(await getCompletedSessions());
+
+  int workoutStreakFrom(List<WorkoutSession> sessions) {
+    if (sessions.isEmpty) return 0;
+    final days = sessions.map((s) => DateTime(s.date.year, s.date.month, s.date.day)).toSet();
+    final today = DateTime.now();
+    var cursor = DateTime(today.year, today.month, today.day);
+    if (!days.contains(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 1));
+      if (!days.contains(cursor)) return 0;
+    }
+    var streak = 0;
+    while (days.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  Future<bool> hasCompletedSessionForProgram(String programId) async =>
+      hasCompletedSessionForProgramFrom(await getCompletedSessions(), programId);
+
+  bool hasCompletedSessionForProgramFrom(
+          List<WorkoutSession> sessions, String programId) =>
+      sessions.any((s) => s.programId == programId);
 
   /// The workout_day_id of the most recently completed session for [programId],
   /// or null if no session has been completed yet.
-  Future<String?> getLastCompletedDayId(String programId) async {
-    final sessions = await getCompletedSessions(); // already sorted date DESC
+  Future<String?> getLastCompletedDayId(String programId) async =>
+      lastCompletedDayIdFrom(await getCompletedSessions(), programId);
+
+  String? lastCompletedDayIdFrom(
+      List<WorkoutSession> sessions, String programId) {
+    // Assumes sessions is already sorted date DESC (as getCompletedSessions returns).
     for (final s in sessions) {
       if (s.programId == programId) return s.workoutDayId;
     }
@@ -311,17 +365,38 @@ class DatabaseService {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(key);
     if (raw == null) return [];
-    return List<Map<String, dynamic>>.from(jsonDecode(raw));
+    final entries = List<Map<String, dynamic>>.from(jsonDecode(raw));
+
+    // Backfill ids for entries logged before delete support existed, so
+    // every entry is deletable.
+    var migrated = false;
+    for (final e in entries) {
+      if (e['id'] == null) {
+        e['id'] = const Uuid().v4();
+        migrated = true;
+      }
+    }
+    if (migrated) await prefs.setString(key, jsonEncode(entries));
+
+    return entries;
   }
 
   Future<void> _addMinuteEntry(
       String key, DateTime date, int minutes, String? label) async {
     final entries = await _getMinuteEntries(key);
     entries.add({
+      'id': const Uuid().v4(),
       'date': date.toIso8601String(),
       'minutes': minutes,
       if (label != null && label.isNotEmpty) 'label': label,
     });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, jsonEncode(entries));
+  }
+
+  Future<void> _deleteMinuteEntry(String key, String id) async {
+    final entries = await _getMinuteEntries(key);
+    entries.removeWhere((e) => e['id'] == id);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, jsonEncode(entries));
   }
@@ -344,11 +419,17 @@ class DatabaseService {
   Future<List<Map<String, dynamic>>> getCardioEntriesThisWeek() =>
       _getEntriesThisWeek(_cardioKey);
 
+  Future<void> deleteCardioEntry(String id) =>
+      _deleteMinuteEntry(_cardioKey, id);
+
   Future<void> addSaunaEntry(DateTime date, int minutes, String? label) =>
       _addMinuteEntry(_saunaKey, date, minutes, label);
 
   Future<List<Map<String, dynamic>>> getSaunaEntriesThisWeek() =>
       _getEntriesThisWeek(_saunaKey);
+
+  Future<void> deleteSaunaEntry(String id) =>
+      _deleteMinuteEntry(_saunaKey, id);
 
   // ─── Day activity overrides (added/removed sauna/swim on the day of) ───────
 

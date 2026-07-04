@@ -18,6 +18,7 @@ class ProgramsScreen extends StatefulWidget {
 class _ProgramsScreenState extends State<ProgramsScreen> {
   List<Program> _custom = [];
   String? _selectedId;
+  WorkoutCategory? _categoryFilter;
 
   @override
   void initState() {
@@ -113,14 +114,37 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
         children: [
           const SizedBox(height: 8),
           Text('Programs', style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _CategoryChip(
+                  label: 'All',
+                  selected: _categoryFilter == null,
+                  onTap: () => setState(() => _categoryFilter = null),
+                ),
+                for (final cat in WorkoutCategory.values) ...[
+                  const SizedBox(width: 8),
+                  _CategoryChip(
+                    label: cat.label,
+                    selected: _categoryFilter == cat,
+                    onTap: () => setState(() => _categoryFilter = cat),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           Text('BUILT IN',
               style: Theme.of(context)
                   .textTheme
                   .labelSmall
                   ?.copyWith(letterSpacing: 1.0)),
           const SizedBox(height: 8),
-          ...samplePrograms.map((p) => _ProgramCard(
+          ...samplePrograms
+              .where((p) => _categoryFilter == null || p.category == _categoryFilter)
+              .map((p) => _ProgramCard(
                 program: p,
                 selected: p.id == _selectedId,
                 onSelect: () => _select(p),
@@ -132,7 +156,10 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                   .labelSmall
                   ?.copyWith(letterSpacing: 1.0)),
           const SizedBox(height: 8),
-          if (_custom.isEmpty)
+          if (_custom
+              .where((p) =>
+                  _categoryFilter == null || p.category == _categoryFilter)
+              .isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
@@ -140,7 +167,10 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
-          ..._custom.map((p) => _ProgramCard(
+          ..._custom
+              .where((p) =>
+                  _categoryFilter == null || p.category == _categoryFilter)
+              .map((p) => _ProgramCard(
                 program: p,
                 selected: p.id == _selectedId,
                 onSelect: () => _select(p),
@@ -209,9 +239,59 @@ class _ProgramCard extends StatelessWidget {
                     Text(program.name,
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 2),
-                    Text(
-                      '$dayCount ${dayCount == 1 ? 'day' : 'days'}',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    Text(program.subcategory,
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: c.fill,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '$dayCount ${dayCount == 1 ? 'day' : 'days'}',
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: c.muted),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: c.accent.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            program.category.label,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: c.accent),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: c.fill,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            program.goal.label,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: c.muted),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -229,6 +309,43 @@ class _ProgramCard extends StatelessWidget {
                   onPressed: onDelete,
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? c.accent : c.card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? c.accent : c.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: selected ? c.onAccent : c.muted,
           ),
         ),
       ),

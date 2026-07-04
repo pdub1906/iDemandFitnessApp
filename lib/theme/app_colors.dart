@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 ///
 /// Two palettes exist:
 ///  - [cream]: light neutral gray/cream with orange accents (soft edges)
-///  - [carabinero]: deep red background, shell-red cards with black outlines
+///  - [royal]: black/navy background, royal blue accents, white text
 class AppColors extends ThemeExtension<AppColors> {
   /// Scaffold background.
   final Color bg;
@@ -49,7 +49,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// In-zone / success.
   final Color green;
 
-  /// Card outline (transparent in cream, black in carabinero).
+  /// Card outline (transparent in cream, blue in royal).
   final Color cardOutline;
 
   const AppColors({
@@ -88,22 +88,24 @@ class AppColors extends ThemeExtension<AppColors> {
     cardOutline: Colors.transparent,
   );
 
-  static const carabinero = AppColors(
-    bg: Color(0xFF7E1119),
-    card: Color(0xFFC22730),
-    fill: Color(0xFFA8161F),
-    fillDeep: Color(0xFF8E0F1B),
-    border: Color(0xFF42090D),
-    borderStrong: Color(0xFF1C0506),
-    ink: Color(0xFFFBEEE4),
-    muted: Color(0xFFF3D2C8),
-    faint: Color(0xFFE0A9A2),
-    accent: Color(0xFF160708),
-    onAccent: Color(0xFFFBEEE4),
-    data: Color(0xFFFFDFC9),
-    warm: Color(0xFFFF9148),
-    green: Color(0xFF7BC476),
-    cardOutline: Color(0xFF160708),
+  // Brand spec: Matte Black #0B0F14, Dark Gray #161B22, Electric Blue
+  // #1E90FF, Sky Blue #4DB8FF, White #FFFFFF, Light Gray #B0B7C3.
+  static const royal = AppColors(
+    bg: Color(0xFF0B0F14),
+    card: Color(0xFF161B22),
+    fill: Color(0xFF1C222B),
+    fillDeep: Color(0xFF232A35),
+    border: Color(0xFF222933),
+    borderStrong: Color(0xFF323B49),
+    ink: Color(0xFFFFFFFF),
+    muted: Color(0xFFB0B7C3),
+    faint: Color(0xFF7C8597),
+    accent: Color(0xFF1E90FF),
+    onAccent: Colors.white,
+    data: Color(0xFF4DB8FF),
+    warm: Color(0xFF4DB8FF),
+    green: Color(0xFF4ADE80),
+    cardOutline: Colors.transparent,
   );
 
   @override

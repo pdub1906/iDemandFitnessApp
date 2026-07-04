@@ -42,6 +42,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       id: widget.program.id,
       name: _name.trim().isEmpty ? 'My Program' : _name.trim(),
       level: UserLevel.intermediate,
+      goal: widget.program.goal,
+      category: widget.program.category,
+      subcategory: widget.program.subcategory,
       days: _days,
     ));
   }

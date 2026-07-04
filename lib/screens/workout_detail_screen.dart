@@ -6,6 +6,8 @@ import '../models/program.dart';
 import '../providers/workout_provider.dart';
 import '../services/database_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/format_duration.dart';
+import '../utils/launch_video.dart';
 import '../widgets/add_activity_dialog.dart';
 import 'exercise_detail_screen.dart';
 
@@ -35,8 +37,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   }
 
   Future<void> _loadActivityOverride() async {
-    final overrides =
-        await DatabaseService.instance.getActivityOverrides();
+    final overrides = await DatabaseService.instance.getActivityOverrides();
     final override = overrides[widget.day.id];
     if (override != null && mounted) {
       setState(() => _activities = override);
@@ -50,15 +51,19 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
     );
     if (result != null) {
       setState(() => _activities.add(result));
-      await DatabaseService.instance
-          .saveActivityOverride(widget.day.id, _activities);
+      await DatabaseService.instance.saveActivityOverride(
+        widget.day.id,
+        _activities,
+      );
     }
   }
 
   Future<void> _removeActivity(PlannedActivity a) async {
     setState(() => _activities.remove(a));
-    await DatabaseService.instance
-        .saveActivityOverride(widget.day.id, _activities);
+    await DatabaseService.instance.saveActivityOverride(
+      widget.day.id,
+      _activities,
+    );
   }
 
   Future<void> _logActivity(PlannedActivity a) async {
@@ -69,10 +74,15 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       await db.addSaunaEntry(DateTime.now(), a.minutes, a.label);
     }
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(a.countsAsCardio
-              ? '${a.label} · ${a.minutes} min logged to zone-2 cardio.'
-              : 'Sauna · ${a.minutes} min logged.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            a.countsAsCardio
+                ? '${a.label} · ${a.minutes} min logged to zone-2 cardio.'
+                : 'Sauna · ${a.minutes} min logged.',
+          ),
+        ),
+      );
     }
   }
 
@@ -91,7 +101,9 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
         ..addAll(_exercises);
     });
     DatabaseService.instance.saveExerciseOrder(
-        widget.day.id, _exercises.map((e) => e.id).toList());
+      widget.day.id,
+      _exercises.map((e) => e.id).toList(),
+    );
   }
 
   String _muscleNames(Exercise e) =>
@@ -128,9 +140,11 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
     final current = planned.exercise;
     // Exercises hitting the same primary muscles first, then the rest
     final similar = exerciseLibrary
-        .where((e) =>
-            e.id != current.id &&
-            e.primaryMuscles.any(current.primaryMuscles.contains))
+        .where(
+          (e) =>
+              e.id != current.id &&
+              e.primaryMuscles.any(current.primaryMuscles.contains),
+        )
         .toList();
     final others = exerciseLibrary
         .where((e) => e.id != current.id && !similar.contains(e))
@@ -147,7 +161,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
 
     if (picked != null) {
       setState(() => planned.exercise = picked);
-      await DatabaseService.instance.saveExerciseOverride(planned.id, picked.id);
+      await DatabaseService.instance.saveExerciseOverride(
+        planned.id,
+        picked.id,
+      );
     }
   }
 
@@ -159,6 +176,16 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       final label = unit == WeightUnit.kg ? 'kg' : 'lbs';
       line += ' @ ${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} $label';
     }
+    final rest = pe.restSeconds;
+    if (rest != null) {
+      final m = rest ~/ 60;
+      final s = rest % 60;
+      final restLabel = m == 0
+          ? '${s}s'
+          : (s == 0 ? '${m}min' : '$m:${s.toString().padLeft(2, '0')}');
+      line += ' · Rest $restLabel';
+    }
+    if (pe.tempo != null) line += ' · Tempo ${pe.tempo}';
     return '$line · ${_muscleNames(pe.exercise)}';
   }
 
@@ -177,8 +204,11 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           icon: Icon(Icons.arrow_back, color: c.ink),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('${widget.day.name} · ${widget.day.description}',
-            style: Theme.of(context).textTheme.titleMedium),
+        title: Text(
+          '${widget.day.name} · ${widget.day.description}',
+          style: Theme.of(context).textTheme.titleMedium,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       body: ReorderableListView(
         padding: const EdgeInsets.all(24),
@@ -187,15 +217,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.day.warmUpStretches.isNotEmpty) ...[
-              _PhaseCard(
-                label: 'WARM UP',
-                lines: widget.day.warmUpStretches
-                    .map((s) => '${s.name} · ${s.durationSeconds}s')
-                    .toList(),
-              ),
-              const SizedBox(height: 12),
-            ],
+            _WarmUpCard(steps: widget.day.fullWarmUp),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
@@ -219,7 +242,9 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
               _PhaseCard(
                 label: 'COOL DOWN',
                 lines: widget.day.coolDownStretches
-                    .map((s) => '${s.name} · ${s.durationSeconds}s')
+                    .map(
+                      (s) => '${s.name} · ${formatDuration(s.durationSeconds)}',
+                    )
                     .toList(),
               ),
             ],
@@ -235,8 +260,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        ExerciseDetailScreen(planned: exercises[i]),
+                    builder: (_) => ExerciseDetailScreen(planned: exercises[i]),
                   ),
                 ),
                 child: Padding(
@@ -247,17 +271,21 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                         index: i,
                         child: Padding(
                           padding: const EdgeInsets.only(right: 12),
-                          child: Icon(Icons.drag_indicator,
-                              color: c.borderStrong, size: 20),
+                          child: Icon(
+                            Icons.drag_indicator,
+                            color: c.borderStrong,
+                            size: 20,
+                          ),
                         ),
                       ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(exercises[i].exercise.name,
-                                style:
-                                    Theme.of(context).textTheme.titleMedium),
+                            Text(
+                              exercises[i].exercise.name,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               _setLine(exercises[i], unit),
@@ -267,9 +295,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 exercises[i].notes!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
                                       fontStyle: FontStyle.italic,
                                       color: c.faint,
@@ -279,9 +305,21 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                           ],
                         ),
                       ),
+                      if (exercises[i].exercise.videoUrl != null)
+                        IconButton(
+                          icon: Icon(
+                            Icons.play_circle_outline,
+                            color: c.muted,
+                            size: 20,
+                          ),
+                          tooltip: 'Watch demo video',
+                          onPressed: () => launchVideoUrl(
+                            context,
+                            exercises[i].exercise.videoUrl!,
+                          ),
+                        ),
                       IconButton(
-                        icon: Icon(Icons.swap_horiz,
-                            color: c.muted, size: 20),
+                        icon: Icon(Icons.swap_horiz, color: c.muted, size: 20),
                         tooltip: 'Swap exercise',
                         onPressed: () => _swapExercise(exercises[i]),
                       ),
@@ -312,14 +350,44 @@ class _ActivitiesCard extends StatelessWidget {
 
   static IconData _icon(ActivityType t) {
     switch (t) {
-      case ActivityType.sauna:
-        return Icons.hot_tub_outlined;
-      case ActivityType.swim:
-        return Icons.pool_outlined;
-      case ActivityType.run:
-        return Icons.directions_run;
       case ActivityType.walk:
         return Icons.directions_walk;
+      case ActivityType.run:
+        return Icons.directions_run;
+      case ActivityType.jog:
+        return Icons.directions_run;
+      case ActivityType.stairMaster:
+        return Icons.stairs_outlined;
+      case ActivityType.cycling:
+        return Icons.directions_bike;
+      case ActivityType.swim:
+        return Icons.pool_outlined;
+      case ActivityType.rowing:
+        return Icons.rowing_outlined;
+      case ActivityType.hiking:
+        return Icons.terrain_outlined;
+      case ActivityType.barrys:
+        return Icons.fitness_center;
+      case ActivityType.otherCardio:
+        return Icons.directions_run;
+      case ActivityType.sauna:
+        return Icons.hot_tub_outlined;
+      case ActivityType.coldPlunge:
+        return Icons.ac_unit;
+      case ActivityType.steamRoom:
+        return Icons.dry_cleaning_outlined;
+      case ActivityType.stretching:
+        return Icons.self_improvement;
+      case ActivityType.mobility:
+        return Icons.accessibility_new;
+      case ActivityType.foamRolling:
+        return Icons.horizontal_rule;
+      case ActivityType.massage:
+        return Icons.spa_outlined;
+      case ActivityType.yoga:
+        return Icons.self_improvement;
+      case ActivityType.otherRecovery:
+        return Icons.spa_outlined;
     }
   }
 
@@ -335,15 +403,15 @@ class _ActivitiesCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('ACTIVITIES',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(letterSpacing: 1.0)),
+                Text(
+                  'ACTIVITIES',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                ),
                 GestureDetector(
                   onTap: onAdd,
-                  child: Icon(Icons.add_circle_outline,
-                      size: 18, color: c.ink),
+                  child: Icon(Icons.add_circle_outline, size: 18, color: c.ink),
                 ),
               ],
             ),
@@ -351,35 +419,114 @@ class _ActivitiesCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Nothing extra today — tap + to add a sauna, swim, run or walk.',
+                  'Nothing extra today — tap + to add cardio or recovery.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
-            ...activities.map((a) => Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Row(
-                    children: [
-                      Icon(_icon(a.type), size: 20, color: c.muted),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('${a.label} · ${a.minutes} min',
-                            style: Theme.of(context).textTheme.titleMedium),
+            ...activities.map(
+              (a) => Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Icon(_icon(a.type), size: 20, color: c.muted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${a.label} · ${a.minutes} min',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      TextButton(
-                        onPressed: () => onLog(a),
-                        child: Text('Log',
-                            style: TextStyle(
-                                color: c.data,
-                                fontWeight: FontWeight.w600)),
+                    ),
+                    TextButton(
+                      onPressed: () => onLog(a),
+                      child: Text(
+                        'Log',
+                        style: TextStyle(
+                          color: c.data,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      IconButton(
-                        icon: Icon(Icons.close, size: 18, color: c.faint),
-                        tooltip: 'Remove for today',
-                        onPressed: () => onRemove(a),
-                      ),
-                    ],
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, size: 18, color: c.faint),
+                      tooltip: 'Remove for today',
+                      onPressed: () => onRemove(a),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Groups the day's warm-up steps by sub-phase (General Heat, Mobility,
+/// Activation, Movement Prep, CNS Prep) so it reads as a structured
+/// sequence, not a flat stretch list.
+class _WarmUpCard extends StatelessWidget {
+  final List<StretchStep> steps;
+  const _WarmUpCard({required this.steps});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final byPhase = <WarmUpPhase, List<StretchStep>>{};
+    for (final s in steps) {
+      if (s.warmUpPhase != null) {
+        byPhase.putIfAbsent(s.warmUpPhase!, () => []).add(s);
+      }
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'WARM UP',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 10),
+            for (final phase in WarmUpPhase.values)
+              if (byPhase[phase] != null) ...[
+                Text(
+                  phase.label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: c.accent,
                   ),
-                )),
+                ),
+                const SizedBox(height: 4),
+                for (final s in byPhase[phase]!)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6, left: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${s.name} · ${formatDuration(s.durationSeconds)}',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                        if (s.videoUrl != null)
+                          GestureDetector(
+                            onTap: () => launchVideoUrl(context, s.videoUrl!),
+                            child: Icon(
+                              Icons.play_circle_outline,
+                              size: 18,
+                              color: c.muted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 4),
+              ],
           ],
         ),
       ),
@@ -401,17 +548,19 @@ class _PhaseCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(letterSpacing: 1.0)),
+            Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
             const SizedBox(height: 8),
-            ...lines.map((l) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child:
-                      Text(l, style: Theme.of(context).textTheme.bodyMedium),
-                )),
+            ...lines.map(
+              (l) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(l, style: Theme.of(context).textTheme.bodyMedium),
+              ),
+            ),
           ],
         ),
       ),
@@ -431,25 +580,26 @@ class _SwapSheet extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Swap exercise',
-              style: Theme.of(context).textTheme.titleLarge),
+          Text('Swap exercise', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           if (similar.isNotEmpty) ...[
-            Text('SAME MUSCLE GROUP',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(letterSpacing: 1.0)),
+            Text(
+              'SAME MUSCLE GROUP',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
             const SizedBox(height: 8),
             ...similar.map((e) => _ExerciseTile(exercise: e)),
             const SizedBox(height: 16),
           ],
           if (others.isNotEmpty) ...[
-            Text('EVERYTHING ELSE',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(letterSpacing: 1.0)),
+            Text(
+              'EVERYTHING ELSE',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
             const SizedBox(height: 8),
             ...others.map((e) => _ExerciseTile(exercise: e)),
           ],
@@ -469,10 +619,11 @@ class _ExerciseTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        title: Text(exercise.name,
-            style: Theme.of(context).textTheme.titleMedium),
-        trailing:
-            Icon(Icons.chevron_right, color: context.colors.borderStrong),
+        title: Text(
+          exercise.name,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        trailing: Icon(Icons.chevron_right, color: context.colors.borderStrong),
         onTap: () => Navigator.pop(context, exercise),
       ),
     );

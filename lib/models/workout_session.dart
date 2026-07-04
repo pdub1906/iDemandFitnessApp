@@ -39,6 +39,9 @@ class SetLog {
   final String? notes;
   final DateTime completedAt;
 
+  /// Rate of Perceived Exertion, 6-10. Null if not logged for this set.
+  final int? rpe;
+
   const SetLog({
     required this.id,
     required this.exerciseId,
@@ -47,6 +50,7 @@ class SetLog {
     required this.reps,
     this.notes,
     required this.completedAt,
+    this.rpe,
   });
 }
 

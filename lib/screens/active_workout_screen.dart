@@ -1,10 +1,108 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../data/exercise_library.dart';
+import '../models/exercise.dart';
 import '../models/program.dart';
 import '../providers/workout_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/muscle_diagram.dart';
+
+Future<void> _showReplaceSheet(
+  BuildContext context,
+  WorkoutProvider provider,
+  PlannedExercise current,
+) async {
+  final currentExercise = current.exercise;
+  final similar = exerciseLibrary
+      .where(
+        (e) =>
+            e.id != currentExercise.id &&
+            e.primaryMuscles.any(currentExercise.primaryMuscles.contains),
+      )
+      .toList();
+  final others = exerciseLibrary
+      .where((e) => e.id != currentExercise.id && !similar.contains(e))
+      .toList();
+
+  final picked = await showModalBottomSheet<Exercise>(
+    context: context,
+    backgroundColor: context.colors.bg,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => _ReplaceSheet(similar: similar, others: others),
+  );
+
+  if (picked != null) {
+    provider.replaceCurrentExercise(picked);
+  }
+}
+
+class _ReplaceSheet extends StatelessWidget {
+  final List<Exercise> similar;
+  final List<Exercise> others;
+
+  const _ReplaceSheet({required this.similar, required this.others});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(
+            'Replace exercise',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
+          if (similar.isNotEmpty) ...[
+            Text(
+              'SAME MUSCLE GROUP',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            for (final e in similar) _ReplaceTile(exercise: e),
+            const SizedBox(height: 16),
+          ],
+          if (others.isNotEmpty) ...[
+            Text(
+              'EVERYTHING ELSE',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            for (final e in others) _ReplaceTile(exercise: e),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReplaceTile extends StatelessWidget {
+  final Exercise exercise;
+  const _ReplaceTile({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        title: Text(
+          exercise.name,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        trailing: Icon(Icons.chevron_right, color: context.colors.borderStrong),
+        onTap: () => Navigator.pop(context, exercise),
+      ),
+    );
+  }
+}
 
 class ActiveWorkoutScreen extends StatefulWidget {
   final Program program;
@@ -25,18 +123,16 @@ class ActiveWorkoutScreen extends StatefulWidget {
 }
 
 class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
-  DiagramSide _diagramSide = DiagramSide.front;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<WorkoutProvider>().startSession(
-            program: widget.program,
-            day: widget.day,
-            isFirstWeek: widget.isFirstWeek,
-            previousRestAverages: widget.previousRestAverages,
-          );
+        program: widget.program,
+        day: widget.day,
+        isFirstWeek: widget.isFirstWeek,
+        previousRestAverages: widget.previousRestAverages,
+      );
     });
   }
 
@@ -46,12 +142,20 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
+  String _stretchDurationLabel(int seconds) {
+    if (seconds < 60) return 'Hold for $seconds seconds';
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    if (s == 0) return '$m minute${m == 1 ? '' : 's'}';
+    return '$m:${s.toString().padLeft(2, '0')} minutes';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<WorkoutProvider>(
       builder: (context, provider, _) {
         if (provider.state == WorkoutState.complete) {
-          return _buildCompleteScreen(context);
+          return _buildCompleteScreen(context, provider);
         }
 
         if (provider.state == WorkoutState.stretching) {
@@ -71,8 +175,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               icon: Icon(Icons.close, color: c.ink),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text(widget.day.name,
-                style: Theme.of(context).textTheme.titleMedium),
+            title: Text(
+              widget.day.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             actions: [
               _UnitToggle(
                 unit: provider.weightUnit,
@@ -87,8 +193,28 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Exercise name
-                Text(exercise.exercise.name,
-                    style: Theme.of(context).textTheme.displaySmall),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        exercise.exercise.name,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.swap_horiz, color: c.muted, size: 22),
+                      tooltip: 'Replace exercise',
+                      onPressed: () =>
+                          _showReplaceSheet(context, provider, exercise),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.skip_next, color: c.muted, size: 22),
+                      tooltip: 'Skip exercise',
+                      onPressed: provider.skipCurrentExercise,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
@@ -119,49 +245,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                 const SizedBox(height: 20),
 
                 // Muscle diagram
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        // Front / Back toggle
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _SideToggle(
-                              side: _diagramSide,
-                              onChanged: (s) =>
-                                  setState(() => _diagramSide = s),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        MuscleDiagram(
-                          primaryMuscles:
-                              exercise.exercise.primaryMuscles,
-                          secondaryMuscles:
-                              exercise.exercise.secondaryMuscles,
-                          side: _diagramSide,
-                        ),
-                        const SizedBox(height: 8),
-                        // Legend
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _LegendDot(color: c.accent),
-                            const SizedBox(width: 4),
-                            Text('Primary',
-                                style: Theme.of(context).textTheme.labelSmall),
-                            const SizedBox(width: 16),
-                            _LegendDot(color: c.faint),
-                            const SizedBox(width: 4),
-                            Text('Secondary',
-                                style: Theme.of(context).textTheme.labelSmall),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                MuscleDiagramCard(
+                  primaryMuscles: exercise.exercise.primaryMuscles,
+                  secondaryMuscles: exercise.exercise.secondaryMuscles,
                 ),
                 const SizedBox(height: 16),
 
@@ -173,11 +259,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('How to perform',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(letterSpacing: 1.0)),
+                          Text(
+                            'How to perform',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(letterSpacing: 1.0),
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             exercise.exercise.instructions!,
@@ -259,9 +345,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                stretch.durationSeconds >= 120
-                    ? '${stretch.durationSeconds ~/ 60} minutes'
-                    : 'Hold for ${stretch.durationSeconds} seconds',
+                _stretchDurationLabel(stretch.durationSeconds),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               if (stretch.instructions != null) ...[
@@ -272,11 +356,12 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('How to perform',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(letterSpacing: 1.0)),
+                        Text(
+                          'How to perform',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           stretch.instructions!,
@@ -304,7 +389,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
     );
   }
 
-  Widget _buildCompleteScreen(BuildContext context) {
+  Widget _buildCompleteScreen(BuildContext context, WorkoutProvider provider) {
+    final c = context.colors;
+    final unit = provider.weightUnit;
+    final unitLabel = unit == WeightUnit.kg ? 'kg' : 'lbs';
+    final volume = unit == WeightUnit.kg
+        ? provider.totalVolumeLbs / 2.20462
+        : provider.totalVolumeLbs;
+    final setCount = provider.session?.sets.length ?? 0;
+    final duration = provider.lastSessionDuration;
+    final avgRpe = provider.averageRpe;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
@@ -313,25 +408,175 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 40),
-              Text('Workout\nComplete',
-                  style: Theme.of(context).textTheme.displaySmall),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               Text(
-                'Great work. Session saved.',
-                style: Theme.of(context).textTheme.bodyMedium,
+                'Workout\nComplete',
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      _SummaryStat(
+                        label: 'Time',
+                        value: duration != null
+                            ? _formatTime(duration.inSeconds)
+                            : '—',
+                      ),
+                      _SummaryStat(
+                        label: 'Volume',
+                        value: '${volume.round()} $unitLabel',
+                      ),
+                      _SummaryStat(label: 'Sets', value: '$setCount'),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (provider.lastPrs.isNotEmpty) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PRs HIT',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+                        ),
+                        const SizedBox(height: 10),
+                        for (final pr in provider.lastPrs)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.emoji_events_outlined,
+                                  size: 16,
+                                  color: c.accent,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    pr.exerciseName,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                ),
+                                Text(
+                                  '${(unit == WeightUnit.kg ? pr.weightLbs / 2.20462 : pr.weightLbs).round()} $unitLabel × ${pr.reps}',
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    _recoveryTip(avgRpe),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
               ),
               const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Done'),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _shareSummary(
+                        provider,
+                        widget.day.name,
+                        unit,
+                        unitLabel,
+                        volume,
+                        setCount,
+                      ),
+                      icon: Icon(Icons.share_outlined, size: 18, color: c.ink),
+                      label: Text('Share', style: TextStyle(color: c.ink)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Done'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  String _recoveryTip(double? avgRpe) {
+    if (avgRpe == null) {
+      return "Nice work. Stay on top of protein and hydration today, and get a good night's sleep.";
+    }
+    if (avgRpe >= 9) {
+      return 'That was a heavy session (avg RPE ${avgRpe.toStringAsFixed(1)}) — prioritize sleep, hydration, and protein tonight to recover well.';
+    }
+    if (avgRpe >= 7) {
+      return 'Solid effort (avg RPE ${avgRpe.toStringAsFixed(1)}). Keep hydration and protein up today.';
+    }
+    return 'Light-moderate session (avg RPE ${avgRpe.toStringAsFixed(1)}) — you should be well set up for tomorrow.';
+  }
+
+  void _shareSummary(
+    WorkoutProvider provider,
+    String dayName,
+    WeightUnit unit,
+    String unitLabel,
+    double volume,
+    int setCount,
+  ) {
+    final duration = provider.lastSessionDuration;
+    final lines = <String>[
+      '$dayName — workout complete',
+      if (duration != null) 'Time: ${_formatTime(duration.inSeconds)}',
+      'Volume: ${volume.round()} $unitLabel',
+      'Sets: $setCount',
+      if (provider.lastPrs.isNotEmpty) ...[
+        '',
+        'PRs hit:',
+        for (final pr in provider.lastPrs)
+          '  ${pr.exerciseName} — ${(unit == WeightUnit.kg ? pr.weightLbs / 2.20462 : pr.weightLbs).round()} $unitLabel × ${pr.reps}',
+      ],
+    ];
+    Share.share(lines.join('\n'));
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  final String label;
+  final String value;
+  const _SummaryStat({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
+          const SizedBox(height: 4),
+          Text(value, style: Theme.of(context).textTheme.titleMedium),
+        ],
       ),
     );
   }
@@ -366,6 +611,7 @@ class _TargetInfo extends StatelessWidget {
         '${exercise.sets} × ${exercise.reps} @ ${_formatWeight(exercise.targetWeightLbs!)}',
       if (exercise.restSeconds != null)
         'Rest ${_formatRest(exercise.restSeconds!)}',
+      if (exercise.tempo != null) 'Tempo ${exercise.tempo}',
     ];
 
     return Column(
@@ -375,18 +621,18 @@ class _TargetInfo extends StatelessWidget {
           Text(
             parts.join(' · '),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: context.colors.ink,
-                ),
+              fontWeight: FontWeight.w600,
+              color: context.colors.ink,
+            ),
           ),
         if (exercise.notes != null) ...[
           const SizedBox(height: 4),
           Text(
             exercise.notes!,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: context.colors.muted,
-                ),
+              fontStyle: FontStyle.italic,
+              color: context.colors.muted,
+            ),
           ),
         ],
       ],
@@ -407,8 +653,9 @@ class _VideoLink extends StatelessWidget {
   Future<void> _open() async {
     final uri = url != null
         ? Uri.parse(url!)
-        : Uri.https('www.youtube.com', '/results',
-            {'search_query': '$name form'});
+        : Uri.https('www.youtube.com', '/results', {
+            'search_query': '$name form',
+          });
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -419,15 +666,18 @@ class _VideoLink extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.play_circle_outline,
-              size: 18, color: context.colors.muted),
+          Icon(
+            Icons.play_circle_outline,
+            size: 18,
+            color: context.colors.muted,
+          ),
           const SizedBox(width: 6),
           Text(
             url != null ? 'Watch video' : 'Find video on YouTube',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  decoration: TextDecoration.underline,
-                  decorationColor: context.colors.borderStrong,
-                ),
+              decoration: TextDecoration.underline,
+              decorationColor: context.colors.borderStrong,
+            ),
           ),
         ],
       ),
@@ -442,7 +692,11 @@ class _NavArrow extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
-  const _NavArrow({required this.icon, required this.enabled, required this.onTap});
+  const _NavArrow({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -480,11 +734,12 @@ class _UnitToggle extends StatelessWidget {
           children: [
             _UnitLabel(label: 'kg', active: unit == WeightUnit.kg),
             const SizedBox(width: 4),
-            Text('·',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: c.faint)),
+            Text(
+              '·',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: c.faint),
+            ),
             const SizedBox(width: 4),
             _UnitLabel(label: 'lbs', active: unit == WeightUnit.lbs),
           ],
@@ -512,93 +767,6 @@ class _UnitLabel extends StatelessWidget {
   }
 }
 
-// ─── Side Toggle ─────────────────────────────────────────────────────────────
-
-class _SideToggle extends StatelessWidget {
-  final DiagramSide side;
-  final ValueChanged<DiagramSide> onChanged;
-
-  const _SideToggle({required this.side, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.colors.fill,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SideBtn(
-              label: 'Front',
-              active: side == DiagramSide.front,
-              onTap: () => onChanged(DiagramSide.front)),
-          _SideBtn(
-              label: 'Back',
-              active: side == DiagramSide.back,
-              onTap: () => onChanged(DiagramSide.back)),
-        ],
-      ),
-    );
-  }
-}
-
-class _SideBtn extends StatelessWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  const _SideBtn({required this.label, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: active ? c.card : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: active
-              ? [
-                  const BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 1))
-                ]
-              : [],
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-            color: active ? c.accent : c.faint,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Legend Dot ───────────────────────────────────────────────────────────────
-
-class _LegendDot extends StatelessWidget {
-  final Color color;
-  const _LegendDot({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
-}
-
 // ─── Set Table ────────────────────────────────────────────────────────────────
 
 class _SetTable extends StatelessWidget {
@@ -614,8 +782,7 @@ class _SetTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final drafts =
-        provider.getDraftsForExercise(exercise.exercise.id) ?? [];
+    final drafts = provider.getDraftsForExercise(exercise.exercise.id) ?? [];
     final isResting = provider.state == WorkoutState.resting;
     final unitLabel = unit == WeightUnit.lbs ? 'lbs' : 'kg';
 
@@ -632,27 +799,35 @@ class _SetTable extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 36,
-                    child: Text('Set',
-                        style: Theme.of(context).textTheme.labelSmall,
-                        textAlign: TextAlign.center),
+                    child: Text(
+                      'Set',
+                      style: Theme.of(context).textTheme.labelSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                   Expanded(
                     flex: 3,
-                    child: Text('Weight ($unitLabel)',
-                        style: Theme.of(context).textTheme.labelSmall,
-                        textAlign: TextAlign.center),
+                    child: Text(
+                      'Weight ($unitLabel)',
+                      style: Theme.of(context).textTheme.labelSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                   SizedBox(
                     width: 20,
-                    child: Text('×',
-                        style: Theme.of(context).textTheme.labelSmall,
-                        textAlign: TextAlign.center),
+                    child: Text(
+                      '×',
+                      style: Theme.of(context).textTheme.labelSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                   Expanded(
                     flex: 2,
-                    child: Text('Reps',
-                        style: Theme.of(context).textTheme.labelSmall,
-                        textAlign: TextAlign.center),
+                    child: Text(
+                      'Reps',
+                      style: Theme.of(context).textTheme.labelSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                   const SizedBox(width: 40),
                 ],
@@ -668,14 +843,16 @@ class _SetTable extends StatelessWidget {
                 setNumber: i + 1,
                 draft: drafts[i],
                 disabled: isResting,
-                onWeightChanged: (v) => provider.updateDraftWeight(
-                    exercise.exercise.id, i, v),
+                onWeightChanged: (v) =>
+                    provider.updateDraftWeight(exercise.exercise.id, i, v),
                 onRepsChanged: (v) =>
                     provider.updateDraftReps(exercise.exercise.id, i, v),
                 onComplete: () =>
                     provider.completeSetByIndex(exercise.exercise.id, i),
                 onUncomplete: () =>
                     provider.uncompleteSetByIndex(exercise.exercise.id, i),
+                onRpeChanged: (rpe) =>
+                    provider.setRpe(exercise.exercise.id, i, rpe),
               );
             }),
           ],
@@ -695,6 +872,7 @@ class _SetRow extends StatefulWidget {
   final ValueChanged<int> onRepsChanged;
   final VoidCallback onComplete;
   final VoidCallback onUncomplete;
+  final ValueChanged<int> onRpeChanged;
 
   const _SetRow({
     super.key,
@@ -705,6 +883,7 @@ class _SetRow extends StatefulWidget {
     required this.onRepsChanged,
     required this.onComplete,
     required this.onUncomplete,
+    required this.onRpeChanged,
   });
 
   @override
@@ -721,7 +900,8 @@ class _SetRowState extends State<_SetRow> {
     _weightCtrl = TextEditingController(
       text: widget.draft.weight > 0
           ? widget.draft.weight.toStringAsFixed(
-              widget.draft.weight % 1 == 0 ? 0 : 1)
+              widget.draft.weight % 1 == 0 ? 0 : 1,
+            )
           : '',
     );
     _repsCtrl = TextEditingController(
@@ -749,72 +929,118 @@ class _SetRowState extends State<_SetRow> {
         color: bg,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Set number
-          SizedBox(
-            width: 36,
-            child: Text(
-              '${widget.setNumber}',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: completed ? c.faint : c.ink,
-              ),
-            ),
-          ),
-          // Weight field
-          Expanded(
-            flex: 3,
-            child: _InlineField(
-              controller: _weightCtrl,
-              enabled: !completed && !widget.disabled,
-              decimal: true,
-              onChanged: (v) {
-                final parsed = double.tryParse(v) ?? 0;
-                widget.onWeightChanged(parsed);
-              },
-            ),
-          ),
-          // ×
-          SizedBox(
-            width: 20,
-            child: Text('×',
-                textAlign: TextAlign.center,
-                style: TextStyle(
+          Row(
+            children: [
+              // Set number
+              SizedBox(
+                width: 36,
+                child: Text(
+                  '${widget.setNumber}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
                     fontSize: 14,
-                    color: completed ? c.faint : c.ink)),
-          ),
-          // Reps field
-          Expanded(
-            flex: 2,
-            child: _InlineField(
-              controller: _repsCtrl,
-              enabled: !completed && !widget.disabled,
-              decimal: false,
-              onChanged: (v) {
-                final parsed = int.tryParse(v) ?? 0;
-                widget.onRepsChanged(parsed);
-              },
-            ),
-          ),
-          // Complete / uncheck button
-          SizedBox(
-            width: 40,
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              icon: Icon(
-                completed ? Icons.check_circle : Icons.check_circle_outline,
-                color: completed ? c.accent : c.borderStrong,
-                size: 20,
+                    fontWeight: FontWeight.w500,
+                    color: completed ? c.faint : c.ink,
+                  ),
+                ),
               ),
-              onPressed: completed
-                  ? widget.onUncomplete
-                  : (widget.disabled ? null : widget.onComplete),
-            ),
+              // Weight field
+              Expanded(
+                flex: 3,
+                child: _InlineField(
+                  controller: _weightCtrl,
+                  enabled: !completed && !widget.disabled,
+                  decimal: true,
+                  onChanged: (v) {
+                    final parsed = double.tryParse(v) ?? 0;
+                    widget.onWeightChanged(parsed);
+                  },
+                ),
+              ),
+              // ×
+              SizedBox(
+                width: 20,
+                child: Text(
+                  '×',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: completed ? c.faint : c.ink,
+                  ),
+                ),
+              ),
+              // Reps field
+              Expanded(
+                flex: 2,
+                child: _InlineField(
+                  controller: _repsCtrl,
+                  enabled: !completed && !widget.disabled,
+                  decimal: false,
+                  onChanged: (v) {
+                    final parsed = int.tryParse(v) ?? 0;
+                    widget.onRepsChanged(parsed);
+                  },
+                ),
+              ),
+              // Complete / uncheck button
+              SizedBox(
+                width: 40,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    completed ? Icons.check_circle : Icons.check_circle_outline,
+                    color: completed ? c.accent : c.borderStrong,
+                    size: 20,
+                  ),
+                  onPressed: completed
+                      ? widget.onUncomplete
+                      : (widget.disabled ? null : widget.onComplete),
+                ),
+              ),
+            ],
           ),
+          if (completed) ...[
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(left: 36),
+              child: Row(
+                children: [
+                  Text('RPE', style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(width: 8),
+                  for (var rpe = 6; rpe <= 10; rpe++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: GestureDetector(
+                        onTap: () => widget.onRpeChanged(rpe),
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: widget.draft.rpe == rpe ? c.accent : c.fill,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$rpe',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: widget.draft.rpe == rpe
+                                  ? c.onAccent
+                                  : c.muted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -842,18 +1068,13 @@ class _InlineField extends StatelessWidget {
       enabled: enabled,
       onChanged: onChanged,
       textAlign: TextAlign.center,
-      keyboardType:
-          TextInputType.numberWithOptions(decimal: decimal),
-      style: TextStyle(
-        fontSize: 14,
-        color: enabled ? c.ink : c.faint,
-      ),
+      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      style: TextStyle(fontSize: 14, color: enabled ? c.ink : c.faint),
       decoration: InputDecoration(
         hintText: decimal ? '0' : '—',
         hintStyle: TextStyle(color: c.borderStrong),
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         filled: true,
         fillColor: enabled ? c.card : c.bg,
         border: OutlineInputBorder(
@@ -919,10 +1140,7 @@ class _TimerCard extends StatelessWidget {
                 ),
               ],
             ),
-            TextButton(
-              onPressed: onSkip,
-              child: const Text('Skip Rest'),
-            ),
+            TextButton(onPressed: onSkip, child: const Text('Skip Rest')),
           ],
         ),
       ),

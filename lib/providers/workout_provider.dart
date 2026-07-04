@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:vibration/vibration.dart';
 import 'package:uuid/uuid.dart';
+import '../data/exercise_library.dart';
+import '../models/exercise.dart';
 import '../models/program.dart';
 import '../models/workout_session.dart';
 import '../services/database_service.dart';
@@ -12,12 +14,32 @@ enum TimerMode { stopwatch, countdown }
 
 enum WorkoutState { idle, stretching, active, resting, complete }
 
+/// A set in the just-finished session that beat the all-time best for
+/// that exercise. Surfaced on the workout-complete summary screen.
+class PrHit {
+  final String exerciseName;
+  final double weightLbs;
+  final int reps;
+
+  const PrHit({
+    required this.exerciseName,
+    required this.weightLbs,
+    required this.reps,
+  });
+}
+
 class _SetDraft {
   double weight;
   int reps;
   bool completed;
+  int? rpe;
 
-  _SetDraft({this.weight = 0, required this.reps, this.completed = false});
+  _SetDraft({
+    this.weight = 0,
+    required this.reps,
+    this.completed = false,
+    this.rpe,
+  });
 }
 
 class WorkoutProvider extends ChangeNotifier {
@@ -50,6 +72,10 @@ class WorkoutProvider extends ChangeNotifier {
 
   WorkoutSession? _session;
 
+  // Summary data for the just-finished workout, computed in _finishWorkout.
+  Duration? lastSessionDuration;
+  List<PrHit> lastPrs = [];
+
   WorkoutProvider() {
     _loadWeightUnit();
   }
@@ -71,6 +97,18 @@ class WorkoutProvider extends ChangeNotifier {
   WorkoutState get state => _state;
   WeightUnit get weightUnit => _weightUnit;
 
+  /// Total weight × reps across every completed set, in lbs.
+  double get totalVolumeLbs =>
+      _session?.sets.fold<double>(0.0, (sum, s) => sum + s.weight * s.reps) ??
+      0.0;
+
+  /// Average RPE across sets where it was logged, or null if none were.
+  double? get averageRpe {
+    final logged = _session?.sets.where((s) => s.rpe != null).toList() ?? [];
+    if (logged.isEmpty) return null;
+    return logged.map((s) => s.rpe!).reduce((a, b) => a + b) / logged.length;
+  }
+
   PlannedExercise? get currentExercise {
     if (_currentDay == null) return null;
     if (_currentExerciseIndex >= _currentDay!.exercises.length) return null;
@@ -88,7 +126,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (_currentDay == null) return null;
     if (_state != WorkoutState.stretching) return null;
     final list = _currentStretchPhase == StretchPhase.warmUp
-        ? _currentDay!.warmUpStretches
+        ? _currentDay!.fullWarmUp
         : _currentDay!.coolDownStretches;
     if (_currentStretchIndex >= list.length) return null;
     return list[_currentStretchIndex];
@@ -97,7 +135,7 @@ class WorkoutProvider extends ChangeNotifier {
   int get totalStretches {
     if (_currentDay == null) return 0;
     final list = _currentStretchPhase == StretchPhase.warmUp
-        ? _currentDay!.warmUpStretches
+        ? _currentDay!.fullWarmUp
         : _currentDay!.coolDownStretches;
     return list.length;
   }
@@ -108,10 +146,10 @@ class WorkoutProvider extends ChangeNotifier {
   // ─── Weight Unit ──────────────────────────────────────────────────────────
 
   Future<void> toggleUnit() async {
-    final newUnit =
-        _weightUnit == WeightUnit.lbs ? WeightUnit.kg : WeightUnit.lbs;
-    final factor =
-        newUnit == WeightUnit.kg ? 1 / 2.20462 : 2.20462;
+    final newUnit = _weightUnit == WeightUnit.lbs
+        ? WeightUnit.kg
+        : WeightUnit.lbs;
+    final factor = newUnit == WeightUnit.kg ? 1 / 2.20462 : 2.20462;
 
     // Convert all draft weights. Drafts are display values in the current
     // unit; saved SetLogs are always normalized to lbs at completion time.
@@ -122,8 +160,9 @@ class WorkoutProvider extends ChangeNotifier {
     }
 
     _weightUnit = newUnit;
-    await DatabaseService.instance
-        .saveWeightUnit(newUnit == WeightUnit.kg ? 'kg' : 'lbs');
+    await DatabaseService.instance.saveWeightUnit(
+      newUnit == WeightUnit.kg ? 'kg' : 'lbs',
+    );
     notifyListeners();
   }
 
@@ -153,8 +192,7 @@ class WorkoutProvider extends ChangeNotifier {
     _currentSet = 1;
     // Count down when rest is prescribed by the program or learned from
     // history; otherwise use a stopwatch for the first week to learn it.
-    final hasPrescribedRest =
-        day.exercises.any((pe) => pe.restSeconds != null);
+    final hasPrescribedRest = day.exercises.any((pe) => pe.restSeconds != null);
     _timerMode = isFirstWeek && !hasPrescribedRest
         ? TimerMode.stopwatch
         : TimerMode.countdown;
@@ -183,14 +221,11 @@ class WorkoutProvider extends ChangeNotifier {
       );
     }
 
-    // Begin with warm-up stretches if any
-    if (day.warmUpStretches.isNotEmpty) {
-      _currentStretchPhase = StretchPhase.warmUp;
-      _currentStretchIndex = 0;
-      _state = WorkoutState.stretching;
-    } else {
-      _state = WorkoutState.active;
-    }
+    // Every workout begins with the general warm-up (fullWarmUp always
+    // includes cardioWarmUpStep, even on days with no day-specific stretches).
+    _currentStretchPhase = StretchPhase.warmUp;
+    _currentStretchIndex = 0;
+    _state = WorkoutState.stretching;
 
     notifyListeners();
   }
@@ -201,7 +236,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (_currentDay == null) return;
 
     final list = _currentStretchPhase == StretchPhase.warmUp
-        ? _currentDay!.warmUpStretches
+        ? _currentDay!.fullWarmUp
         : _currentDay!.coolDownStretches;
 
     if (_currentStretchIndex < list.length - 1) {
@@ -235,14 +270,17 @@ class WorkoutProvider extends ChangeNotifier {
         ? double.parse((draft.weight * 2.20462).toStringAsFixed(1))
         : draft.weight;
 
-    _session!.sets.add(SetLog(
-      id: _uuid.v4(),
-      exerciseId: exerciseId,
-      setNumber: setIndex + 1,
-      weight: weightLbs,
-      reps: draft.reps,
-      completedAt: DateTime.now(),
-    ));
+    _session!.sets.add(
+      SetLog(
+        id: _uuid.v4(),
+        exerciseId: exerciseId,
+        setNumber: setIndex + 1,
+        weight: weightLbs,
+        reps: draft.reps,
+        completedAt: DateTime.now(),
+        rpe: draft.rpe,
+      ),
+    );
 
     // Rest after every completed set
     _currentSet = setIndex + 1;
@@ -265,6 +303,33 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Log RPE (6-10) for an already-completed set.
+  void setRpe(String exerciseId, int setIndex, int rpe) {
+    final drafts = _drafts[exerciseId];
+    if (drafts == null || setIndex >= drafts.length) return;
+    final draft = drafts[setIndex];
+    if (!draft.completed) return;
+    draft.rpe = rpe;
+
+    final i = _session?.sets.indexWhere(
+      (s) => s.exerciseId == exerciseId && s.setNumber == setIndex + 1,
+    );
+    if (i != null && i >= 0) {
+      final old = _session!.sets[i];
+      _session!.sets[i] = SetLog(
+        id: old.id,
+        exerciseId: old.exerciseId,
+        setNumber: old.setNumber,
+        weight: old.weight,
+        reps: old.reps,
+        notes: old.notes,
+        completedAt: old.completedAt,
+        rpe: rpe,
+      );
+    }
+    notifyListeners();
+  }
+
   /// Uncheck a completed set so it can be edited and re-completed.
   void uncompleteSetByIndex(String exerciseId, int setIndex) {
     if (_session == null) return;
@@ -276,7 +341,8 @@ class WorkoutProvider extends ChangeNotifier {
 
     draft.completed = false;
     _session!.sets.removeWhere(
-        (s) => s.exerciseId == exerciseId && s.setNumber == setIndex + 1);
+      (s) => s.exerciseId == exerciseId && s.setNumber == setIndex + 1,
+    );
 
     // If we were resting after this set, cancel the rest
     if (_state == WorkoutState.resting) {
@@ -293,11 +359,13 @@ class WorkoutProvider extends ChangeNotifier {
 
     if (_restStartTime != null && currentExercise != null) {
       final elapsed = DateTime.now().difference(_restStartTime!).inSeconds;
-      _session!.rests.add(RestLog(
-        exerciseId: currentExercise!.exercise.id,
-        setNumber: _currentSet,
-        restSeconds: elapsed,
-      ));
+      _session!.rests.add(
+        RestLog(
+          exerciseId: currentExercise!.exercise.id,
+          setNumber: _currentSet,
+          restSeconds: elapsed,
+        ),
+      );
       _restStartTime = null;
     }
 
@@ -311,6 +379,34 @@ class WorkoutProvider extends ChangeNotifier {
       _state = WorkoutState.active;
       notifyListeners();
     }
+  }
+
+  // ─── Replace / Skip ───────────────────────────────────────────────────────
+
+  /// Swap the current exercise for a different one mid-workout, carrying
+  /// over the same set/rep prescription. Persists so the swap sticks for
+  /// the rest of this program until manually changed again.
+  void replaceCurrentExercise(Exercise newExercise) {
+    final planned = currentExercise;
+    if (planned == null) return;
+    final oldId = planned.exercise.id;
+    planned.exercise = newExercise;
+
+    final drafts = _drafts.remove(oldId);
+    _drafts[newExercise.id] =
+        drafts ??
+        List.generate(planned.sets, (_) => _SetDraft(reps: planned.reps));
+
+    DatabaseService.instance.saveExerciseOverride(planned.id, newExercise.id);
+    notifyListeners();
+  }
+
+  /// Skip the current exercise entirely — no sets logged — and move on.
+  void skipCurrentExercise() {
+    if (_state == WorkoutState.stretching) return;
+    _timer?.cancel();
+    _restStartTime = null;
+    _advanceToNextExercise();
   }
 
   // ─── Manual Exercise Navigation ───────────────────────────────────────────
@@ -357,14 +453,59 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   Future<void> _finishWorkout() async {
+    _timer?.cancel();
+    lastSessionDuration = DateTime.now().difference(_session!.date);
+
+    // Compare this session's sets against the all-time best per exercise,
+    // logged BEFORE saving so this session doesn't count against itself.
+    final priorSessions = await DatabaseService.instance.getCompletedSessions();
+    final priorBest = <String, double>{};
+    for (final s in priorSessions) {
+      for (final set in s.sets) {
+        final current = priorBest[set.exerciseId];
+        if (current == null || set.weight > current) {
+          priorBest[set.exerciseId] = set.weight;
+        }
+      }
+    }
+    // The heaviest set per exercise in THIS session...
+    final sessionBest = <String, SetLog>{};
+    for (final set in _session!.sets) {
+      final current = sessionBest[set.exerciseId];
+      if (current == null || set.weight > current.weight) {
+        sessionBest[set.exerciseId] = set;
+      }
+    }
+    // ...kept only where it beats the prior all-time best.
+    lastPrs = [];
+    for (final entry in sessionBest.entries) {
+      final prior = priorBest[entry.key];
+      if (prior == null || entry.value.weight > prior) {
+        final name = exerciseLibrary
+            .firstWhere(
+              (e) => e.id == entry.key,
+              orElse: () => exerciseLibrary.first,
+            )
+            .name;
+        lastPrs.add(
+          PrHit(
+            exerciseName: name,
+            weightLbs: entry.value.weight,
+            reps: entry.value.reps,
+          ),
+        );
+      }
+    }
+
     _session!.isComplete = true;
     _state = WorkoutState.complete;
-    _timer?.cancel();
 
     await DatabaseService.instance.saveSession(_session!);
     if (_program != null) {
-      await DatabaseService.instance
-          .saveRestRecommendations(_program!.id, sessionRestAverages);
+      await DatabaseService.instance.saveRestRecommendations(
+        _program!.id,
+        sessionRestAverages,
+      );
     }
 
     notifyListeners();

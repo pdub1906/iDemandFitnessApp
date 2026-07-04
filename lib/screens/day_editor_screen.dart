@@ -442,8 +442,17 @@ class _NumberField extends StatelessWidget {
 
 // ─── Exercise picker ──────────────────────────────────────────────────────────
 
-class _ExercisePickerSheet extends StatelessWidget {
+class _ExercisePickerSheet extends StatefulWidget {
   const _ExercisePickerSheet();
+
+  @override
+  State<_ExercisePickerSheet> createState() => _ExercisePickerSheetState();
+}
+
+class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
+  Equipment? _filter; // null = All
+  Difficulty? _difficultyFilter;
+  FitnessGoal? _goalFilter;
 
   static String _muscleName(MuscleGroup g) {
     switch (g) {
@@ -474,9 +483,17 @@ class _ExercisePickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Group the library by first primary muscle, in enum order.
+    final c = context.colors;
+    final filtered = exerciseLibrary.where((e) {
+      if (_filter != null && e.equipment != _filter) return false;
+      if (_difficultyFilter != null && e.difficulty != _difficultyFilter) return false;
+      if (_goalFilter != null && !e.goals.contains(_goalFilter)) return false;
+      return true;
+    }).toList();
+
+    // Group the filtered library by first primary muscle, in enum order.
     final groups = <MuscleGroup, List<Exercise>>{};
-    for (final e in exerciseLibrary) {
+    for (final e in filtered) {
       groups.putIfAbsent(e.primaryMuscles.first, () => []).add(e);
     }
 
@@ -485,7 +502,44 @@ class _ExercisePickerSheet extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         children: [
           Text('Add exercise', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          Column(
+            children: [
+              _FilterDropdown<Equipment>(
+                label: 'Equipment',
+                value: _filter,
+                valueLabel: _filter?.label,
+                options: Equipment.values,
+                optionLabel: (e) => e.label,
+                onChanged: (v) => setState(() => _filter = v),
+              ),
+              const SizedBox(height: 8),
+              _FilterDropdown<Difficulty>(
+                label: 'Difficulty',
+                value: _difficultyFilter,
+                valueLabel: _difficultyFilter?.label,
+                options: Difficulty.values,
+                optionLabel: (d) => d.label,
+                onChanged: (v) => setState(() => _difficultyFilter = v),
+              ),
+              const SizedBox(height: 8),
+              _FilterDropdown<FitnessGoal>(
+                label: 'Goal',
+                value: _goalFilter,
+                valueLabel: _goalFilter?.label,
+                options: FitnessGoal.values,
+                optionLabel: (g) => g.label,
+                onChanged: (v) => setState(() => _goalFilter = v),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
+          if (groups.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text('No exercises for this equipment yet.',
+                  style: TextStyle(color: c.muted)),
+            ),
           for (final entry in groups.entries) ...[
             Text(_muscleName(entry.key).toUpperCase(),
                 style: Theme.of(context)
@@ -498,6 +552,8 @@ class _ExercisePickerSheet extends StatelessWidget {
                   child: ListTile(
                     title: Text(e.name,
                         style: Theme.of(context).textTheme.titleMedium),
+                    subtitle: Text('${e.equipment.label} · ${e.difficulty.label}',
+                        style: TextStyle(color: c.muted, fontSize: 12)),
                     trailing: Icon(Icons.chevron_right,
                         color: context.colors.borderStrong),
                     onTap: () => Navigator.pop(context, e),
@@ -506,6 +562,67 @@ class _ExercisePickerSheet extends StatelessWidget {
             const SizedBox(height: 8),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Compact filter button: shows the current selection (or "All") and pops
+/// up a menu of options on tap. Three of these (Equipment, Difficulty,
+/// Goal) replace what used to be three separate rows of chips.
+class _FilterDropdown<T> extends StatelessWidget {
+  final String label;
+  final T? value;
+  final String? valueLabel;
+  final List<T> options;
+  final String Function(T) optionLabel;
+  final ValueChanged<T?> onChanged;
+
+  const _FilterDropdown({
+    required this.label,
+    required this.value,
+    required this.valueLabel,
+    required this.options,
+    required this.optionLabel,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final isSet = value != null;
+    return PopupMenuButton<T?>(
+      onSelected: onChanged,
+      itemBuilder: (context) => [
+        PopupMenuItem<T?>(value: null, child: Text('All $label')),
+        for (final o in options)
+          PopupMenuItem<T?>(value: o, child: Text(optionLabel(o))),
+      ],
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSet ? c.accent : c.card,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: isSet ? c.accent : c.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                isSet ? '$label: $valueLabel' : label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: isSet ? c.onAccent : c.muted,
+                ),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down,
+                size: 20, color: isSet ? c.onAccent : c.muted),
+          ],
+        ),
       ),
     );
   }

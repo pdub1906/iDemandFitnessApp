@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'providers/challenge_provider.dart';
+import 'providers/daily_tracker_provider.dart';
+import 'providers/profile_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/workout_provider.dart';
 import 'screens/home_screen.dart';
@@ -28,6 +31,9 @@ class IDemandFitnessApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => WorkoutProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => DailyTrackerProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+        ChangeNotifierProvider(create: (_) => ChallengeProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) => MaterialApp(
@@ -41,18 +47,29 @@ class IDemandFitnessApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme(AppColors c) {
+    final isDark = c == AppColors.royal;
     return ThemeData(
       useMaterial3: true,
+      brightness: isDark ? Brightness.dark : Brightness.light,
       scaffoldBackgroundColor: c.bg,
       extensions: [c],
-      colorScheme: ColorScheme.light(
-        surface: c.bg,
-        onSurface: c.ink,
-        primary: c.accent,
-        onPrimary: c.onAccent,
-        secondary: c.fill,
-        onSecondary: c.ink,
-      ),
+      colorScheme: isDark
+          ? ColorScheme.dark(
+              surface: c.bg,
+              onSurface: c.ink,
+              primary: c.accent,
+              onPrimary: c.onAccent,
+              secondary: c.fill,
+              onSecondary: c.ink,
+            )
+          : ColorScheme.light(
+              surface: c.bg,
+              onSurface: c.ink,
+              primary: c.accent,
+              onPrimary: c.onAccent,
+              secondary: c.fill,
+              onSecondary: c.ink,
+            ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: c.card,

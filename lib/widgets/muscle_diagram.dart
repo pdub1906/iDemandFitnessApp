@@ -6,6 +6,152 @@ import '../theme/app_colors.dart';
 
 enum DiagramSide { front, back }
 
+/// Self-contained card: front/back toggle, the diagram, and a legend.
+/// Used both during an active workout and on the exercise detail screen.
+class MuscleDiagramCard extends StatefulWidget {
+  final List<MuscleGroup> primaryMuscles;
+  final List<MuscleGroup> secondaryMuscles;
+
+  const MuscleDiagramCard({
+    super.key,
+    required this.primaryMuscles,
+    required this.secondaryMuscles,
+  });
+
+  @override
+  State<MuscleDiagramCard> createState() => _MuscleDiagramCardState();
+}
+
+class _MuscleDiagramCardState extends State<MuscleDiagramCard> {
+  DiagramSide _side = DiagramSide.front;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SideToggle(
+                  side: _side,
+                  onChanged: (s) => setState(() => _side = s),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            MuscleDiagram(
+              primaryMuscles: widget.primaryMuscles,
+              secondaryMuscles: widget.secondaryMuscles,
+              side: _side,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _LegendDot(color: c.accent),
+                const SizedBox(width: 4),
+                Text('Primary', style: Theme.of(context).textTheme.labelSmall),
+                const SizedBox(width: 16),
+                _LegendDot(color: c.faint),
+                const SizedBox(width: 4),
+                Text('Secondary', style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SideToggle extends StatelessWidget {
+  final DiagramSide side;
+  final ValueChanged<DiagramSide> onChanged;
+
+  const _SideToggle({required this.side, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.colors.fill,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SideBtn(
+              label: 'Front',
+              active: side == DiagramSide.front,
+              onTap: () => onChanged(DiagramSide.front)),
+          _SideBtn(
+              label: 'Back',
+              active: side == DiagramSide.back,
+              onTap: () => onChanged(DiagramSide.back)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideBtn extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+  const _SideBtn(
+      {required this.label, required this.active, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        decoration: BoxDecoration(
+          color: active ? c.card : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: active
+              ? [
+                  const BoxShadow(
+                      color: Color(0x14000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 1))
+                ]
+              : [],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+            color: active ? c.accent : c.faint,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  const _LegendDot({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
 class MuscleDiagram extends StatelessWidget {
   final List<MuscleGroup> primaryMuscles;
   final List<MuscleGroup> secondaryMuscles;
@@ -88,36 +234,60 @@ class _BodyPainter extends CustomPainter {
         ..strokeWidth = 1.0,
     );
 
+    // Soft contact shadow grounding the figure.
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(cx, 182 * s), width: 86 * s, height: 7 * s),
+      Paint()
+        ..color = _outline.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+
     _drawBody(canvas, cx, s);
   }
 
   void _drawBody(Canvas canvas, double cx, double s) {
     final isFront = side == DiagramSide.front;
 
-    // Head + neck
-    _drawOval(canvas, cx, 14 * s, 10 * s, 12 * s, _base);
-    _drawRect(canvas, cx - 4 * s, 24 * s, 8 * s, 7 * s, _base);
+    // Head + tapered neck
+    _drawOval(canvas, cx, 13 * s, 9 * s, 11 * s, _base);
+    _drawTrapezoid(canvas, cx, 22 * s, 10 * s, 7 * s, 9 * s, _base);
 
-    // Torso base
-    _drawRect(canvas, cx - 22 * s, 31 * s, 44 * s, 52 * s, _base);
+    // Torso: tapered trapezoid, wider at the shoulders than the waist, with
+    // softly rounded corners so it reads as a body, not a box.
+    final torsoPath = _roundedTrapezoidPath(
+      top: 29 * s,
+      bottom: 83 * s,
+      topHalfWidth: 25 * s,
+      bottomHalfWidth: 17 * s,
+      cx: cx,
+      radius: 8 * s,
+    );
+    canvas.drawPath(torsoPath, Paint()..color = _base);
 
     if (isFront) {
-      // Chest (upper torso)
-      _drawRect(canvas, cx - 22 * s, 31 * s, 44 * s, 24 * s,
-          _colorFor(MuscleGroup.chest));
-      // Core / abs (lower torso)
-      _drawRect(canvas, cx - 14 * s, 57 * s, 28 * s, 26 * s,
-          _colorFor(MuscleGroup.core));
+      // Chest (upper torso) — rounded top corners only, flush with the waist split.
+      _drawSplitRegion(canvas, cx, 29 * s, 83 * s, 25 * s, 17 * s, 0.42,
+          topRadius: 8 * s, fill: _colorFor(MuscleGroup.chest));
+      // Core / abs (lower torso) — rounded bottom corners only.
+      _drawSplitRegion(canvas, cx, 29 * s, 83 * s, 25 * s, 17 * s, 0.42,
+          bottomRadius: 8 * s,
+          lower: true,
+          fill: _colorFor(MuscleGroup.core));
     } else {
-      // Back / lats
-      _drawRect(canvas, cx - 22 * s, 31 * s, 44 * s, 52 * s,
-          _colorFor(MuscleGroup.back));
+      // Back / lats fill the full torso.
+      canvas.drawPath(torsoPath, Paint()..color = _colorFor(MuscleGroup.back));
     }
+    canvas.drawPath(
+        torsoPath,
+        Paint()
+          ..color = _outline
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6);
 
-    // Shoulders
-    _drawOval(canvas, cx - 26 * s, 36 * s, 9 * s, 9 * s,
+    // Shoulders (rounded caps blending into the torso top corners)
+    _drawOval(canvas, cx - 25 * s, 33 * s, 8.5 * s, 8.5 * s,
         _colorFor(MuscleGroup.shoulders));
-    _drawOval(canvas, cx + 26 * s, 36 * s, 9 * s, 9 * s,
+    _drawOval(canvas, cx + 25 * s, 33 * s, 8.5 * s, 8.5 * s,
         _colorFor(MuscleGroup.shoulders));
 
     // Arms — outstretched. Front shows biceps, back shows triceps.
@@ -126,41 +296,42 @@ class _BodyPainter extends CustomPainter {
     final forearm = _colorFor(MuscleGroup.forearms);
 
     // Left arm
-    final lForearmPivot = _drawLimb(
-        canvas, cx - 30 * s, 38 * s, 9 * s, 23 * s, _armAngle, upperArm);
-    _drawLimb(canvas, lForearmPivot.dx, lForearmPivot.dy, 8 * s, 21 * s,
-        _armAngle, forearm);
+    final lForearmPivot = _drawTaperedLimb(
+        canvas, cx - 29 * s, 35 * s, 10 * s, 7 * s, 24 * s, _armAngle, upperArm);
+    _drawTaperedLimb(canvas, lForearmPivot.dx, lForearmPivot.dy, 7 * s, 5 * s,
+        22 * s, _armAngle, forearm);
 
     // Right arm (mirrored)
-    final rForearmPivot = _drawLimb(
-        canvas, cx + 30 * s, 38 * s, 9 * s, 23 * s, -_armAngle, upperArm);
-    _drawLimb(canvas, rForearmPivot.dx, rForearmPivot.dy, 8 * s, 21 * s,
-        -_armAngle, forearm);
+    final rForearmPivot = _drawTaperedLimb(
+        canvas, cx + 29 * s, 35 * s, 10 * s, 7 * s, 24 * s, -_armAngle, upperArm);
+    _drawTaperedLimb(canvas, rForearmPivot.dx, rForearmPivot.dy, 7 * s, 5 * s,
+        22 * s, -_armAngle, forearm);
 
     // Glutes (back view only)
     if (!isFront) {
-      _drawRect(canvas, cx - 21 * s, 84 * s, 42 * s, 16 * s,
-          _colorFor(MuscleGroup.glutes));
+      _drawSplitRegion(canvas, cx, 76 * s, 96 * s, 19 * s, 17 * s, 1.0,
+          topRadius: 6 * s, bottomRadius: 6 * s,
+          fill: _colorFor(MuscleGroup.glutes));
     }
 
     // Legs — apart. Front shows quads, back shows hamstrings.
     final thigh =
         _colorFor(isFront ? MuscleGroup.quads : MuscleGroup.hamstrings);
     final calf = _colorFor(MuscleGroup.calves);
-    final thighTop = (isFront ? 84 : 100) * s;
-    final thighLen = (isFront ? 42 : 32) * s;
+    final thighTop = (isFront ? 83 : 98) * s;
+    final thighLen = (isFront ? 44 : 30) * s;
 
     // Left leg
-    final lCalfPivot = _drawLimb(
-        canvas, cx - 12 * s, thighTop, 16 * s, thighLen, _legAngle, thigh);
-    _drawLimb(canvas, lCalfPivot.dx, lCalfPivot.dy, 12 * s, 30 * s,
-        _legAngle, calf);
+    final lCalfPivot = _drawTaperedLimb(canvas, cx - 11 * s, thighTop, 17 * s,
+        12 * s, thighLen, _legAngle, thigh);
+    _drawTaperedLimb(canvas, lCalfPivot.dx, lCalfPivot.dy, 11 * s, 7 * s,
+        32 * s, _legAngle, calf);
 
     // Right leg (mirrored)
-    final rCalfPivot = _drawLimb(
-        canvas, cx + 12 * s, thighTop, 16 * s, thighLen, -_legAngle, thigh);
-    _drawLimb(canvas, rCalfPivot.dx, rCalfPivot.dy, 12 * s, 30 * s,
-        -_legAngle, calf);
+    final rCalfPivot = _drawTaperedLimb(canvas, cx + 11 * s, thighTop, 17 * s,
+        12 * s, thighLen, -_legAngle, thigh);
+    _drawTaperedLimb(canvas, rCalfPivot.dx, rCalfPivot.dy, 11 * s, 7 * s,
+        32 * s, -_legAngle, calf);
   }
 
   Color _colorFor(MuscleGroup group) {
@@ -169,44 +340,97 @@ class _BodyPainter extends CustomPainter {
     return _base;
   }
 
-  /// Draws a limb segment of [w]×[h] hanging from pivot (x, y), rotated
-  /// [angleDeg] degrees from straight down (positive = leftward on screen).
-  /// Returns the pivot point for the next segment (the limb's far end).
-  Offset _drawLimb(Canvas canvas, double x, double y, double w, double h,
-      double angleDeg, Color fill) {
+  /// Draws a tapered limb segment (wide end [w0] at the pivot, narrower end
+  /// [w1] at the far tip) of length [h], hanging from (x, y) rotated
+  /// [angleDeg] from straight down. Capped with a rounded tip so segments
+  /// read as one continuous limb at the joints. Returns the far-end pivot.
+  Offset _drawTaperedLimb(Canvas canvas, double x, double y, double w0,
+      double w1, double h, double angleDeg, Color fill) {
     final a = angleDeg * math.pi / 180.0;
     canvas.save();
     canvas.translate(x, y);
     canvas.rotate(a);
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(-w / 2, 0, w, h),
-      Radius.circular(w / 2),
-    );
-    canvas.drawRRect(rect, Paint()..color = fill);
-    canvas.drawRRect(
-        rect,
+
+    final path = Path()
+      ..moveTo(-w0 / 2, 0)
+      ..lineTo(w0 / 2, 0)
+      ..lineTo(w1 / 2, h)
+      ..arcToPoint(Offset(-w1 / 2, h),
+          radius: Radius.circular(w1 / 2), clockwise: true)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+        path,
         Paint()
           ..color = _outline
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.5);
+          ..strokeWidth = 0.6);
     canvas.restore();
-    // Far end of the segment in canvas coordinates
     return Offset(x - h * math.sin(a), y + h * math.cos(a));
   }
 
-  void _drawRect(Canvas canvas, double x, double y, double w, double h,
-      Color fill) {
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(x, y, w, h),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(rect, Paint()..color = fill);
-    canvas.drawRRect(
-        rect,
-        Paint()
-          ..color = _outline
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.5);
+  /// Builds a rounded trapezoid path (used for the torso silhouette).
+  Path _roundedTrapezoidPath({
+    required double top,
+    required double bottom,
+    required double topHalfWidth,
+    required double bottomHalfWidth,
+    required double cx,
+    required double radius,
+  }) {
+    final r = radius;
+    return Path()
+      ..moveTo(cx - topHalfWidth + r, top)
+      ..lineTo(cx + topHalfWidth - r, top)
+      ..arcToPoint(Offset(cx + topHalfWidth, top + r), radius: Radius.circular(r))
+      ..lineTo(cx + bottomHalfWidth, bottom - r)
+      ..arcToPoint(Offset(cx + bottomHalfWidth - r, bottom), radius: Radius.circular(r))
+      ..lineTo(cx - bottomHalfWidth + r, bottom)
+      ..arcToPoint(Offset(cx - bottomHalfWidth, bottom - r), radius: Radius.circular(r))
+      ..lineTo(cx - topHalfWidth, top + r)
+      ..arcToPoint(Offset(cx - topHalfWidth + r, top), radius: Radius.circular(r))
+      ..close();
+  }
+
+  /// Fills the upper or lower fraction of the torso trapezoid (used to
+  /// split chest/abs and to draw the glutes) without an internal seam line.
+  void _drawSplitRegion(Canvas canvas, double cx, double top, double bottom,
+      double topHalfWidth, double bottomHalfWidth, double splitFraction,
+      {double topRadius = 0, double bottomRadius = 0, bool lower = false, required Color fill}) {
+    final splitY = top + (bottom - top) * splitFraction;
+    // Linearly interpolate the half-width at the split line.
+    final splitHalfWidth =
+        topHalfWidth + (bottomHalfWidth - topHalfWidth) * splitFraction;
+    final path = lower
+        ? _roundedTrapezoidPath(
+            top: splitY,
+            bottom: bottom,
+            topHalfWidth: splitHalfWidth,
+            bottomHalfWidth: bottomHalfWidth,
+            cx: cx,
+            radius: bottomRadius,
+          )
+        : _roundedTrapezoidPath(
+            top: top,
+            bottom: splitY,
+            topHalfWidth: topHalfWidth,
+            bottomHalfWidth: splitHalfWidth,
+            cx: cx,
+            radius: topRadius,
+          );
+    canvas.drawPath(path, Paint()..color = fill);
+  }
+
+  /// A small tapered rounded shape used for the neck.
+  void _drawTrapezoid(Canvas canvas, double cx, double top, double topW,
+      double bottomW, double height, Color fill) {
+    final path = Path()
+      ..moveTo(cx - topW / 2, top)
+      ..lineTo(cx + topW / 2, top)
+      ..lineTo(cx + bottomW / 2, top + height)
+      ..lineTo(cx - bottomW / 2, top + height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
   }
 
   void _drawOval(Canvas canvas, double cx, double cy, double rx, double ry,
@@ -219,7 +443,7 @@ class _BodyPainter extends CustomPainter {
         Paint()
           ..color = _outline
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.5);
+          ..strokeWidth = 0.6);
   }
 
   @override
