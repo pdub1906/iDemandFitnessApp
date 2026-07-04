@@ -8,7 +8,17 @@ class Exercise {
   final List<MuscleGroup> primaryMuscles;
   final List<MuscleGroup> secondaryMuscles;
   final Equipment equipment;
+
+  /// Full-length demo video (e.g. a YouTube link).
   final String? videoUrl;
+
+  /// Short looping clip showing the movement, for a quick at-a-glance cue.
+  final String? animationUrl;
+
+  /// Reference photos/clips for camera-angle-specific form checks.
+  final String? frontViewUrl;
+  final String? sideViewUrl;
+
   final String? instructions;
 
   /// Explicit difficulty override. Most exercises don't set this — see
@@ -30,12 +40,22 @@ class Exercise {
     this.secondaryMuscles = const [],
     this.equipment = Equipment.band,
     this.videoUrl,
+    this.animationUrl,
+    this.frontViewUrl,
+    this.sideViewUrl,
     this.instructions,
     this.difficultyOverride,
     this.goals = const [FitnessGoal.generalFitness, FitnessGoal.muscleGain],
   });
 
   Difficulty get difficulty => difficultyOverride ?? _defaultDifficulty(equipment);
+
+  /// [videoUrl] if a specific one is curated, otherwise a YouTube search
+  /// for this exercise's proper form — so every exercise has a usable
+  /// demo link even before curated video/animation/angle URLs exist.
+  String get videoSearchUrl =>
+      videoUrl ??
+      'https://www.youtube.com/results?search_query=${Uri.encodeComponent('$name proper form exercise')}';
 
   static Difficulty _defaultDifficulty(Equipment equipment) {
     switch (equipment) {

@@ -75,18 +75,13 @@ class ExerciseDetailScreen extends StatelessWidget {
           exercise.name,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        actions: [
-          if (exercise.videoUrl != null)
-            IconButton(
-              icon: Icon(Icons.play_circle_outline, color: c.ink),
-              tooltip: 'Watch demo video',
-              onPressed: () => launchVideoUrl(context, exercise.videoUrl!),
-            ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          _DemoCard(exercise: exercise),
+          const SizedBox(height: 12),
+
           // Prescription
           Card(
             child: Padding(
@@ -201,6 +196,85 @@ class ExerciseDetailScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Video always shows (falls back to a YouTube search when no specific
+/// [Exercise.videoUrl] is curated yet); quick-clip/angle rows only show
+/// when that media has been curated for this exercise.
+class _DemoCard extends StatelessWidget {
+  final Exercise exercise;
+  const _DemoCard({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'DEMO',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            _DemoLink(
+              icon: Icons.play_circle_outline,
+              label: 'Watch demo video',
+              url: exercise.videoSearchUrl,
+            ),
+            if (exercise.animationUrl != null)
+              _DemoLink(
+                icon: Icons.loop,
+                label: 'Quick movement clip',
+                url: exercise.animationUrl!,
+              ),
+            if (exercise.frontViewUrl != null)
+              _DemoLink(
+                icon: Icons.visibility_outlined,
+                label: 'Front view',
+                url: exercise.frontViewUrl!,
+              ),
+            if (exercise.sideViewUrl != null)
+              _DemoLink(
+                icon: Icons.visibility_outlined,
+                label: 'Side view',
+                url: exercise.sideViewUrl!,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoLink extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String url;
+  const _DemoLink({required this.icon, required this.label, required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => launchVideoUrl(context, url),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: c.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: c.borderStrong),
+          ],
+        ),
       ),
     );
   }
