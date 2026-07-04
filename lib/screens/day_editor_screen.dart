@@ -46,11 +46,13 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
   static const _uuid = Uuid();
   late final List<_ExerciseDraft> _drafts;
   late final List<PlannedActivity> _activities;
+  Finisher? _finisher;
 
   @override
   void initState() {
     super.initState();
     _activities = [...widget.day.activities];
+    _finisher = widget.day.finisher;
     _drafts = widget.day.exercises
         .map((pe) => _ExerciseDraft(
               id: pe.id,
@@ -70,7 +72,8 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
       id: widget.day.id,
       name: widget.day.name,
       description: widget.day.description,
-      estimatedMinutes: (totalSets * 3 + 10).clamp(15, 150),
+      estimatedMinutes: (totalSets * 3 + 10).clamp(15, 150) +
+          (_finisher?.estimatedMinutes ?? 0),
       exercises: [
         for (var i = 0; i < _drafts.length; i++)
           PlannedExercise(
@@ -87,7 +90,23 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
           ),
       ],
       activities: [..._activities],
+      finisher: _finisher,
     );
+  }
+
+  Future<void> _editFinisher() async {
+    final result = await showModalBottomSheet<Finisher>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.colors.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => _FinisherEditorSheet(existing: _finisher),
+    );
+    if (result != null) {
+      setState(() => _finisher = result);
+    }
   }
 
   Future<void> _addActivity() async {
@@ -219,6 +238,64 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
               onPressed: _addActivity,
               icon: Icon(Icons.add, size: 18, color: c.ink),
               label: Text('Add Activity',
+                  style: TextStyle(color: c.ink)),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                side: BorderSide(color: c.border),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text('FINISHER',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(letterSpacing: 1.0)),
+            const SizedBox(height: 8),
+            if (_finisher == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Optional short circuit at the end of the workout.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              )
+            else
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_finisher!.name,
+                                style: Theme.of(context).textTheme.titleMedium),
+                            Text(
+                              '${_finisher!.rounds} rounds · '
+                              '${_finisher!.workSeconds}s work / ${_finisher!.restSeconds}s rest · '
+                              '${_finisher!.exercises.length} exercise${_finisher!.exercises.length == 1 ? '' : 's'}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.delete_outline, size: 18, color: c.muted),
+                        tooltip: 'Remove finisher',
+                        onPressed: () => setState(() => _finisher = null),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: _editFinisher,
+              icon: Icon(Icons.add, size: 18, color: c.ink),
+              label: Text(_finisher == null ? 'Add Finisher' : 'Edit Finisher',
                   style: TextStyle(color: c.ink)),
               style: OutlinedButton.styleFrom(
                 shape: RoundedRectangleBorder(
@@ -622,6 +699,173 @@ class _FilterDropdown<T> extends StatelessWidget {
             Icon(Icons.arrow_drop_down,
                 size: 20, color: isSet ? c.onAccent : c.muted),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Finisher editor ──────────────────────────────────────────────────────────
+
+class _FinisherEditorSheet extends StatefulWidget {
+  final Finisher? existing;
+  const _FinisherEditorSheet({this.existing});
+
+  @override
+  State<_FinisherEditorSheet> createState() => _FinisherEditorSheetState();
+}
+
+class _FinisherEditorSheetState extends State<_FinisherEditorSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _roundsCtrl;
+  late final TextEditingController _workCtrl;
+  late final TextEditingController _restCtrl;
+  late List<Exercise> _exercises;
+
+  @override
+  void initState() {
+    super.initState();
+    final f = widget.existing;
+    _nameCtrl = TextEditingController(text: f?.name ?? 'Finisher');
+    _roundsCtrl = TextEditingController(text: '${f?.rounds ?? 3}');
+    _workCtrl = TextEditingController(text: '${f?.workSeconds ?? 40}');
+    _restCtrl = TextEditingController(text: '${f?.restSeconds ?? 20}');
+    _exercises = [...?f?.exercises];
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _roundsCtrl.dispose();
+    _workCtrl.dispose();
+    _restCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addExercise() async {
+    final picked = await showModalBottomSheet<Exercise>(
+      context: context,
+      backgroundColor: context.colors.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => const _ExercisePickerSheet(),
+    );
+    if (picked != null) {
+      setState(() => _exercises.add(picked));
+    }
+  }
+
+  void _save() {
+    if (_exercises.isEmpty) return;
+    Navigator.pop(
+      context,
+      Finisher(
+        name: _nameCtrl.text.trim().isEmpty ? 'Finisher' : _nameCtrl.text.trim(),
+        exercises: _exercises,
+        rounds: (int.tryParse(_roundsCtrl.text) ?? 3).clamp(1, 20),
+        workSeconds: (int.tryParse(_workCtrl.text) ?? 40).clamp(5, 600),
+        restSeconds: (int.tryParse(_restCtrl.text) ?? 20).clamp(0, 300),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 24,
+          right: 24,
+          top: 24,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Finisher', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                'A short circuit at the end of the workout — pick a few '
+                'exercises, then set rounds and work/rest per station.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _NumberField(
+                      label: 'Rounds', controller: _roundsCtrl, onChanged: (_) {}),
+                  const SizedBox(width: 8),
+                  _NumberField(
+                      label: 'Work (sec)', controller: _workCtrl, onChanged: (_) {}),
+                  const SizedBox(width: 8),
+                  _NumberField(
+                      label: 'Rest (sec)', controller: _restCtrl, onChanged: (_) {}),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text('EXERCISES',
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(letterSpacing: 1.0)),
+              const SizedBox(height: 8),
+              if (_exercises.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('No exercises yet — add at least one.',
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ),
+              for (var i = 0; i < _exercises.length; i++)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(_exercises[i].name,
+                        style: Theme.of(context).textTheme.titleMedium),
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete_outline, size: 18, color: c.muted),
+                      tooltip: 'Remove',
+                      onPressed: () => setState(() => _exercises.removeAt(i)),
+                    ),
+                  ),
+                ),
+              OutlinedButton.icon(
+                onPressed: _addExercise,
+                icon: Icon(Icons.add, size: 18, color: c.ink),
+                label: Text('Add Exercise', style: TextStyle(color: c.ink)),
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  side: BorderSide(color: c.border),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _exercises.isEmpty ? null : _save,
+                      child: const Text('Save'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

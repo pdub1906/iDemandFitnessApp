@@ -16,6 +16,14 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // (label, min minutes, max minutes — null max means no upper bound)
+  static const _durationRanges = [
+    ('Under 30 min', 0, 30),
+    ('30–45 min', 30, 45),
+    ('45–60 min', 45, 60),
+    ('60+ min', 60, null),
+  ];
+
   late TextEditingController _firstNameCtrl;
   late TextEditingController _lastNameCtrl;
   late TextEditingController _ageCtrl;
@@ -34,6 +42,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late EquipmentAvailable _equipment;
   late bool _heightMetric;
   DateTime? _targetDate;
+  int? _preferredMinMinutes;
+  int? _preferredMaxMinutes;
+  int? _preferredDaysPerWeek;
 
   bool _initialized = false;
 
@@ -80,6 +91,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _trainingFor = p.trainingFor;
     _experience = p.experienceLevel;
     _equipment = p.equipment;
+    _preferredMinMinutes = p.preferredMinMinutes;
+    _preferredMaxMinutes = p.preferredMaxMinutes;
+    _preferredDaysPerWeek = p.preferredDaysPerWeek;
   }
 
   @override
@@ -174,6 +188,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       customEquipmentName: _customEquipmentCtrl.text.trim(),
       targetDate: _targetDate,
       reasonForTraining: _reasonCtrl.text.trim(),
+      preferredMinMinutes: _preferredMinMinutes,
+      preferredMaxMinutes: _preferredMaxMinutes,
+      preferredDaysPerWeek: _preferredDaysPerWeek,
     );
     await context.read<ProfileProvider>().save(profile);
     if (!mounted) return;
@@ -412,6 +429,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             _Field(label: 'Custom Equipment Name', child: TextField(controller: _customEquipmentCtrl)),
           ],
+          const SizedBox(height: 16),
+
+          _Field(
+            label: 'Preferred Workout Length',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final r in _durationRanges)
+                    ChoiceChip(
+                      label: Text(r.$1),
+                      selected: _preferredMinMinutes == r.$2 &&
+                          _preferredMaxMinutes == r.$3,
+                      selectedColor: c.accent,
+                      labelStyle: TextStyle(
+                        color: _preferredMinMinutes == r.$2 && _preferredMaxMinutes == r.$3
+                            ? c.onAccent
+                            : c.muted,
+                      ),
+                      onSelected: (_) => setState(() {
+                        _preferredMinMinutes = r.$2;
+                        _preferredMaxMinutes = r.$3;
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _Field(
+            label: 'Preferred Days Per Week',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var d = 1; d <= 7; d++)
+                    ChoiceChip(
+                      label: Text('$d'),
+                      selected: _preferredDaysPerWeek == d,
+                      selectedColor: c.accent,
+                      labelStyle: TextStyle(
+                        color: _preferredDaysPerWeek == d ? c.onAccent : c.muted,
+                      ),
+                      onSelected: (_) => setState(() => _preferredDaysPerWeek = d),
+                    ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 28),
 
           SizedBox(

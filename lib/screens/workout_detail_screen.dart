@@ -237,6 +237,17 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
               onRemove: _removeActivity,
               onLog: _logActivity,
             ),
+            if (widget.day.finisher != null) ...[
+              const SizedBox(height: 12),
+              _PhaseCard(
+                label: '${widget.day.finisher!.name.toUpperCase()} · '
+                    '${widget.day.finisher!.rounds} ROUNDS',
+                lines: widget.day.finisher!.exercises
+                    .map((e) => '${e.name} · ${widget.day.finisher!.workSeconds}s work / '
+                        '${widget.day.finisher!.restSeconds}s rest')
+                    .toList(),
+              ),
+            ],
             if (widget.day.coolDownStretches.isNotEmpty) ...[
               const SizedBox(height: 12),
               _PhaseCard(

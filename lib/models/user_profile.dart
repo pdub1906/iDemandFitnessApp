@@ -131,6 +131,13 @@ class UserProfile {
   /// (gaining) and loseFat (losing) goals specifically.
   final double? targetWeightLbs;
 
+  /// Preferred workout length range in minutes (max null = no upper bound)
+  /// and preferred training days per week — used to filter the Programs
+  /// screen to plans that fit the user's schedule.
+  final int? preferredMinMinutes;
+  final int? preferredMaxMinutes;
+  final int? preferredDaysPerWeek;
+
   const UserProfile({
     this.name = '',
     this.age,
@@ -145,6 +152,9 @@ class UserProfile {
     this.targetDate,
     this.reasonForTraining,
     this.targetWeightLbs,
+    this.preferredMinMinutes,
+    this.preferredMaxMinutes,
+    this.preferredDaysPerWeek,
   });
 
   /// Suggested daily protein target in grams, or a flat 150g fallback if
@@ -183,6 +193,9 @@ class UserProfile {
     DateTime? targetDate,
     String? reasonForTraining,
     double? targetWeightLbs,
+    int? preferredMinMinutes,
+    int? preferredMaxMinutes,
+    int? preferredDaysPerWeek,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -198,6 +211,9 @@ class UserProfile {
       targetWeightLbs: targetWeightLbs ?? this.targetWeightLbs,
       targetDate: targetDate ?? this.targetDate,
       reasonForTraining: reasonForTraining ?? this.reasonForTraining,
+      preferredMinMinutes: preferredMinMinutes ?? this.preferredMinMinutes,
+      preferredMaxMinutes: preferredMaxMinutes ?? this.preferredMaxMinutes,
+      preferredDaysPerWeek: preferredDaysPerWeek ?? this.preferredDaysPerWeek,
     );
   }
 }

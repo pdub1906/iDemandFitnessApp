@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vibration/vibration.dart';
 import '../data/exercise_library.dart';
 import '../models/exercise.dart';
 import '../models/program.dart';
@@ -123,6 +125,8 @@ class ActiveWorkoutScreen extends StatefulWidget {
 }
 
 class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
+  bool _finisherDone = false;
+
   @override
   void initState() {
     super.initState();
@@ -154,6 +158,21 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   Widget build(BuildContext context) {
     return Consumer<WorkoutProvider>(
       builder: (context, provider, _) {
+        // Run the finisher circuit right as cool-down would start (or,
+        // if the day has no cool-down stretches, right before the
+        // complete/summary screen) — never after cool-down.
+        final enteringCoolDown = provider.state == WorkoutState.stretching &&
+            provider.currentStretch?.phase == StretchPhase.coolDown;
+        final finisher = widget.day.finisher;
+        if (finisher != null &&
+            !_finisherDone &&
+            (provider.state == WorkoutState.complete || enteringCoolDown)) {
+          return _FinisherScreen(
+            finisher: finisher,
+            onDone: () => setState(() => _finisherDone = true),
+          );
+        }
+
         if (provider.state == WorkoutState.complete) {
           return _buildCompleteScreen(context, provider);
         }
@@ -1141,6 +1160,149 @@ class _TimerCard extends StatelessWidget {
               ],
             ),
             TextButton(onPressed: onSkip, child: const Text('Skip Rest')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _FinisherPhase { work, rest }
+
+/// Runs the day's optional end-of-workout circuit: cycles through each
+/// exercise for [Finisher.workSeconds], resting [Finisher.restSeconds]
+/// between stations, for [Finisher.rounds] rounds. Self-contained — it
+/// doesn't log sets or touch [WorkoutProvider]; finishing (or skipping)
+/// just hands control back to the normal workout-complete screen.
+class _FinisherScreen extends StatefulWidget {
+  final Finisher finisher;
+  final VoidCallback onDone;
+
+  const _FinisherScreen({required this.finisher, required this.onDone});
+
+  @override
+  State<_FinisherScreen> createState() => _FinisherScreenState();
+}
+
+class _FinisherScreenState extends State<_FinisherScreen> {
+  int _round = 1;
+  int _stationIndex = 0;
+  _FinisherPhase _phase = _FinisherPhase.work;
+  late int _secondsLeft;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _secondsLeft = widget.finisher.workSeconds;
+    _startTimer();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_secondsLeft > 1) {
+        setState(() => _secondsLeft--);
+      } else {
+        _advance();
+      }
+    });
+  }
+
+  Future<void> _buzz() async {
+    if (await Vibration.hasVibrator()) {
+      Vibration.vibrate(pattern: [0, 400, 100, 400]);
+    }
+  }
+
+  void _advance() {
+    final f = widget.finisher;
+    final isLastStation = _stationIndex == f.exercises.length - 1;
+    final isLastRound = _round == f.rounds;
+
+    if (_phase == _FinisherPhase.work && isLastStation && isLastRound) {
+      _finish();
+      return;
+    }
+
+    _buzz();
+    setState(() {
+      if (_phase == _FinisherPhase.work && f.restSeconds > 0) {
+        _phase = _FinisherPhase.rest;
+        _secondsLeft = f.restSeconds;
+      } else {
+        _phase = _FinisherPhase.work;
+        if (isLastStation) {
+          _stationIndex = 0;
+          _round++;
+        } else {
+          _stationIndex++;
+        }
+        _secondsLeft = f.workSeconds;
+      }
+    });
+  }
+
+  void _finish() {
+    _timer?.cancel();
+    widget.onDone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final f = widget.finisher;
+    final exercise = f.exercises[_stationIndex];
+    final isWork = _phase == _FinisherPhase.work;
+    final nextExercise = f.exercises[(_stationIndex + 1) % f.exercises.length];
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        title: Text(f.name, style: Theme.of(context).textTheme.titleMedium),
+        actions: [
+          TextButton(
+            onPressed: _finish,
+            child: Text('Skip', style: TextStyle(color: c.muted)),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'ROUND $_round OF ${f.rounds}',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isWork ? exercise.name : 'Rest',
+              style: Theme.of(context).textTheme.displaySmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              '$_secondsLeft',
+              style: TextStyle(
+                fontSize: 72,
+                fontWeight: FontWeight.w700,
+                color: isWork ? c.accent : c.muted,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              isWork ? 'Station ${_stationIndex + 1} of ${f.exercises.length}' : 'Next: ${nextExercise.name}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
         ),
       ),

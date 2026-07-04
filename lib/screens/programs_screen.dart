@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../data/sample_programs.dart';
 import '../models/program.dart';
+import '../models/user_profile.dart';
+import '../providers/profile_provider.dart';
 import '../services/database_service.dart';
 import '../theme/app_colors.dart';
 import 'program_editor_screen.dart';
@@ -19,6 +22,28 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   List<Program> _custom = [];
   String? _selectedId;
   WorkoutCategory? _categoryFilter;
+  bool _fitsScheduleOnly = false;
+
+  /// Whether [p] fits the user's preferred workout length / days-per-week
+  /// from their profile. True (no filtering) if neither preference is set.
+  bool _fitsSchedule(Program p, UserProfile profile) {
+    final minM = profile.preferredMinMinutes;
+    final maxM = profile.preferredMaxMinutes;
+    final daysPerWeek = profile.preferredDaysPerWeek;
+    if (minM == null && maxM == null && daysPerWeek == null) return true;
+    if (p.days.isEmpty) return false;
+
+    if (daysPerWeek != null && (p.days.length - daysPerWeek).abs() > 1) {
+      return false;
+    }
+    if (minM != null || maxM != null) {
+      final avgMinutes =
+          p.days.fold<int>(0, (s, d) => s + d.estimatedMinutes) ~/ p.days.length;
+      if (minM != null && avgMinutes < minM) return false;
+      if (maxM != null && avgMinutes > maxM) return false;
+    }
+    return true;
+  }
 
   @override
   void initState() {
@@ -108,6 +133,11 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final profile = context.watch<ProfileProvider>().profile;
+    bool matchesFilters(Program p) =>
+        (_categoryFilter == null || p.category == _categoryFilter) &&
+        (!_fitsScheduleOnly || _fitsSchedule(p, profile));
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(24),
@@ -135,6 +165,16 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
               ],
             ),
           ),
+          if (profile.preferredMinMinutes != null ||
+              profile.preferredMaxMinutes != null ||
+              profile.preferredDaysPerWeek != null) ...[
+            const SizedBox(height: 8),
+            _CategoryChip(
+              label: 'Fits My Schedule',
+              selected: _fitsScheduleOnly,
+              onTap: () => setState(() => _fitsScheduleOnly = !_fitsScheduleOnly),
+            ),
+          ],
           const SizedBox(height: 16),
           Text('BUILT IN',
               style: Theme.of(context)
@@ -143,7 +183,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                   ?.copyWith(letterSpacing: 1.0)),
           const SizedBox(height: 8),
           ...samplePrograms
-              .where((p) => _categoryFilter == null || p.category == _categoryFilter)
+              .where(matchesFilters)
               .map((p) => _ProgramCard(
                 program: p,
                 selected: p.id == _selectedId,
@@ -156,10 +196,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                   .labelSmall
                   ?.copyWith(letterSpacing: 1.0)),
           const SizedBox(height: 8),
-          if (_custom
-              .where((p) =>
-                  _categoryFilter == null || p.category == _categoryFilter)
-              .isEmpty)
+          if (_custom.where(matchesFilters).isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
@@ -168,8 +205,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
               ),
             ),
           ..._custom
-              .where((p) =>
-                  _categoryFilter == null || p.category == _categoryFilter)
+              .where(matchesFilters)
               .map((p) => _ProgramCard(
                 program: p,
                 selected: p.id == _selectedId,

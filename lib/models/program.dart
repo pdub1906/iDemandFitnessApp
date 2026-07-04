@@ -296,6 +296,9 @@ class WorkoutDay {
   /// Optional planned activities (sauna, swim, run, walk) for this day.
   final List<PlannedActivity> activities;
 
+  /// Optional short high-intensity circuit at the end of the day.
+  final Finisher? finisher;
+
   const WorkoutDay({
     required this.id,
     required this.name,
@@ -305,6 +308,7 @@ class WorkoutDay {
     this.warmUpStretches = const [],
     this.coolDownStretches = const [],
     this.activities = const [],
+    this.finisher,
   });
 
   /// The day's complete warm-up: [cardioWarmUpStep] (General Heat) leading
@@ -312,6 +316,31 @@ class WorkoutDay {
   /// steps in [warmUpStretches]. Use this for display and for driving the
   /// active-workout warm-up sequence.
   List<StretchStep> get fullWarmUp => [cardioWarmUpStep, ...warmUpStretches];
+}
+
+/// A short, optional high-intensity circuit run at the end of a workout
+/// day — e.g. "3 rounds: 40s work / 20s rest" through a handful of
+/// exercises, back to back with minimal rest between stations.
+class Finisher {
+  final String name;
+  final List<Exercise> exercises;
+  final int rounds;
+  final int workSeconds;
+  final int restSeconds;
+
+  const Finisher({
+    this.name = 'Finisher',
+    required this.exercises,
+    this.rounds = 3,
+    this.workSeconds = 40,
+    this.restSeconds = 20,
+  });
+
+  /// Rough total duration in minutes, for display alongside estimatedMinutes.
+  int get estimatedMinutes {
+    final workRestPerRound = exercises.length * (workSeconds + restSeconds);
+    return ((workRestPerRound * rounds) / 60).ceil();
+  }
 }
 
 class PlannedExercise {

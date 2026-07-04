@@ -123,6 +123,17 @@ final idfFoundationProgram = Program(
               'Reach one arm overhead, bend the elbow so your hand drops behind your neck, and gently push the elbow down with the other hand. Switch sides halfway.',
         ),
       ],
+      finisher: Finisher(
+        name: 'Burnout Circuit',
+        exercises: [
+          _findExercise('push_up'),
+          _findExercise('squat'),
+          _findExercise('plank'),
+        ],
+        rounds: 3,
+        workSeconds: 40,
+        restSeconds: 20,
+      ),
     ),
     WorkoutDay(
       id: 'idf_day_2',

@@ -17,6 +17,9 @@ class ProfileProvider extends ChangeNotifier {
   static const _kTargetDate = 'profile_target_date';
   static const _kReasonForTraining = 'profile_reason_for_training';
   static const _kTargetWeight = 'profile_target_weight_lbs';
+  static const _kPreferredMinMinutes = 'profile_preferred_min_minutes';
+  static const _kPreferredMaxMinutes = 'profile_preferred_max_minutes';
+  static const _kPreferredDaysPerWeek = 'profile_preferred_days_per_week';
 
   UserProfile _profile = const UserProfile();
   UserProfile get profile => _profile;
@@ -54,6 +57,9 @@ class ProfileProvider extends ChangeNotifier {
           : null,
       reasonForTraining: prefs.getString(_kReasonForTraining),
       targetWeightLbs: prefs.getDouble(_kTargetWeight),
+      preferredMinMinutes: prefs.getInt(_kPreferredMinMinutes),
+      preferredMaxMinutes: prefs.getInt(_kPreferredMaxMinutes),
+      preferredDaysPerWeek: prefs.getInt(_kPreferredDaysPerWeek),
     );
     _loaded = true;
     notifyListeners();
@@ -64,9 +70,21 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kName, profile.name);
-    if (profile.age != null) await prefs.setInt(_kAge, profile.age!);
-    if (profile.heightInches != null) await prefs.setDouble(_kHeight, profile.heightInches!);
-    if (profile.weightLbs != null) await prefs.setDouble(_kWeight, profile.weightLbs!);
+    if (profile.age != null) {
+      await prefs.setInt(_kAge, profile.age!);
+    } else {
+      await prefs.remove(_kAge);
+    }
+    if (profile.heightInches != null) {
+      await prefs.setDouble(_kHeight, profile.heightInches!);
+    } else {
+      await prefs.remove(_kHeight);
+    }
+    if (profile.weightLbs != null) {
+      await prefs.setDouble(_kWeight, profile.weightLbs!);
+    } else {
+      await prefs.remove(_kWeight);
+    }
     await prefs.setString(_kGoal, profile.goal.name);
     await prefs.setString(_kTrainingFor, profile.trainingFor.name);
     await prefs.setString(_kExperience, profile.experienceLevel.name);
@@ -83,6 +101,21 @@ class ProfileProvider extends ChangeNotifier {
       await prefs.setDouble(_kTargetWeight, profile.targetWeightLbs!);
     } else {
       await prefs.remove(_kTargetWeight);
+    }
+    if (profile.preferredMinMinutes != null) {
+      await prefs.setInt(_kPreferredMinMinutes, profile.preferredMinMinutes!);
+    } else {
+      await prefs.remove(_kPreferredMinMinutes);
+    }
+    if (profile.preferredMaxMinutes != null) {
+      await prefs.setInt(_kPreferredMaxMinutes, profile.preferredMaxMinutes!);
+    } else {
+      await prefs.remove(_kPreferredMaxMinutes);
+    }
+    if (profile.preferredDaysPerWeek != null) {
+      await prefs.setInt(_kPreferredDaysPerWeek, profile.preferredDaysPerWeek!);
+    } else {
+      await prefs.remove(_kPreferredDaysPerWeek);
     }
   }
 }

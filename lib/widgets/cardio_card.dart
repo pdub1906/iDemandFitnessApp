@@ -1,7 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/database_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/minutes_input.dart';
+
+// (name, db kind, default minutes) for every activity the quick-log dialog
+// and the favorites row can select from. Cardio entries come first, then
+// recovery — [_cardioCount] marks the boundary.
+const _kinds = [
+  ('Walk', 'cardio', 30),
+  ('Run', 'cardio', 25),
+  ('Jog', 'cardio', 25),
+  ('StairMaster', 'cardio', 20),
+  ('Cycling', 'cardio', 30),
+  ('Swimming', 'cardio', 30),
+  ('Rowing', 'cardio', 20),
+  ('Hiking', 'cardio', 45),
+  ('Barry\'s', 'cardio', 50),
+  ('Other', 'cardio', 30),
+  ('Sauna', 'sauna', 15),
+  ('Cold Plunge', 'sauna', 3),
+  ('Steam Room', 'sauna', 12),
+  ('Stretching', 'sauna', 10),
+  ('Mobility', 'sauna', 12),
+  ('Foam Rolling', 'sauna', 10),
+  ('Massage', 'sauna', 25),
+  ('Yoga', 'sauna', 25),
+  ('Other', 'sauna', 20),
+];
+const _cardioCount = 10; // includes Barry's and the "Other" cardio entry
+
+/// Persisted set of activity names the user has starred for one-tap
+/// quick-logging, e.g. {"Run", "Sauna"}.
+class _ActivityFavorites {
+  static const _key = 'favorite_activities';
+
+  static Future<Set<String>> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_key) ?? const []).toSet();
+  }
+
+  static Future<Set<String>> toggle(String name, Set<String> current) async {
+    final updated = Set<String>.from(current);
+    if (!updated.add(name)) updated.remove(name);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_key, updated.toList());
+    return updated;
+  }
+}
 
 /// Home-screen card for logging cardio/recovery activity done outside the
 /// structured strength workouts (e.g. a run, a sauna session, tennis).
@@ -16,6 +62,7 @@ class _CardioCardState extends State<CardioCard> {
   bool _loaded = false;
   List<Map<String, dynamic>> _cardio = [];
   List<Map<String, dynamic>> _sauna = [];
+  Set<String> _favorites = {};
 
   @override
   void initState() {
@@ -27,10 +74,12 @@ class _CardioCardState extends State<CardioCard> {
     final db = DatabaseService.instance;
     final cardio = await db.getCardioEntriesThisWeek();
     final sauna = await db.getSaunaEntriesThisWeek();
+    final favorites = await _ActivityFavorites.load();
     if (mounted) {
       setState(() {
         _cardio = cardio;
         _sauna = sauna;
+        _favorites = favorites;
         _loaded = true;
       });
     }
@@ -49,8 +98,22 @@ class _CardioCardState extends State<CardioCard> {
       } else {
         await db.addCardioEntry(DateTime.now(), minutes, label);
       }
-      await _load();
     }
+    // Reload regardless of result: favorites may have changed even if the
+    // user cancelled instead of saving a new entry.
+    await _load();
+  }
+
+  /// One-tap log for a starred favorite, using its default minutes.
+  Future<void> _logFavorite((String, String, int) favoriteKind) async {
+    final (name, kind, minutes) = favoriteKind;
+    final db = DatabaseService.instance;
+    if (kind == 'sauna') {
+      await db.addSaunaEntry(DateTime.now(), minutes, name);
+    } else {
+      await db.addCardioEntry(DateTime.now(), minutes, name);
+    }
+    await _load();
   }
 
   Future<void> _delete(String id, bool isSauna) async {
@@ -71,6 +134,8 @@ class _CardioCardState extends State<CardioCard> {
       ..._cardio.map((e) => (e, false)),
       ..._sauna.map((e) => (e, true)),
     ]..sort((a, b) => (a.$1['date'] as String).compareTo(b.$1['date']));
+
+    final favoriteKinds = _kinds.where((k) => _favorites.contains(k.$1)).toList();
 
     return Card(
       child: Padding(
@@ -98,6 +163,21 @@ class _CardioCardState extends State<CardioCard> {
                 ),
               ],
             ),
+            if (favoriteKinds.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final k in favoriteKinds)
+                    ActionChip(
+                      avatar: Icon(Icons.star, size: 14, color: context.colors.accent),
+                      label: Text('${k.$1} · ${k.$3}min'),
+                      onPressed: () => _logFavorite(k),
+                    ),
+                ],
+              ),
+            ],
             if (recent.isEmpty) ...[
               const SizedBox(height: 12),
               Text('Nothing logged yet this week.',
@@ -160,37 +240,14 @@ class _LogDialog extends StatefulWidget {
 }
 
 class _LogDialogState extends State<_LogDialog> {
-  // Cardio entries first, then recovery — the two groups are rendered
-  // separately below but share this one indexed list.
-  static const _kinds = [
-    ('Walk', 'cardio', 30),
-    ('Run', 'cardio', 25),
-    ('Jog', 'cardio', 25),
-    ('StairMaster', 'cardio', 20),
-    ('Cycling', 'cardio', 30),
-    ('Swimming', 'cardio', 30),
-    ('Rowing', 'cardio', 20),
-    ('Hiking', 'cardio', 45),
-    ('Barry\'s', 'cardio', 50),
-    ('Other', 'cardio', 30),
-    ('Sauna', 'sauna', 15),
-    ('Cold Plunge', 'sauna', 3),
-    ('Steam Room', 'sauna', 12),
-    ('Stretching', 'sauna', 10),
-    ('Mobility', 'sauna', 12),
-    ('Foam Rolling', 'sauna', 10),
-    ('Massage', 'sauna', 25),
-    ('Yoga', 'sauna', 25),
-    ('Other', 'sauna', 20),
-  ];
-  static const _cardioCount = 10; // includes Barry's and the "Other" cardio entry
-  // Indices of the two "Other" entries above, where the user types in
-  // their own activity name (tennis, padel, anything not in the list).
+  // Indices of the two "Other" entries in the module-level [_kinds] list,
+  // where the user types in their own activity name (tennis, padel, etc).
   static const _otherCardioIndex = 9;
   static const _otherRecoveryIndex = 18;
 
   int _selected = 0;
   String? _error;
+  Set<String> _favorites = {};
   late final TextEditingController _minutesCtrl;
   late final TextEditingController _customNameCtrl;
 
@@ -202,6 +259,22 @@ class _LogDialogState extends State<_LogDialog> {
     super.initState();
     _minutesCtrl = TextEditingController(text: '${_kinds[_selected].$3}');
     _customNameCtrl = TextEditingController();
+    _ActivityFavorites.load().then((f) {
+      if (mounted) setState(() => _favorites = f);
+    });
+  }
+
+  Future<void> _toggleFavorite(String name) async {
+    final updated = await _ActivityFavorites.toggle(name, _favorites);
+    setState(() => _favorites = updated);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        duration: const Duration(seconds: 1),
+        content: Text(updated.contains(name)
+            ? 'Added $name to favorites'
+            : 'Removed $name from favorites'),
+      ));
+    }
   }
 
   @override
@@ -213,7 +286,6 @@ class _LogDialogState extends State<_LogDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return AlertDialog(
       title: Text('Log activity',
           style: Theme.of(context).textTheme.titleLarge),
@@ -228,22 +300,7 @@ class _LogDialogState extends State<_LogDialog> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [
-              for (var i = 0; i < _cardioCount; i++)
-                ChoiceChip(
-                  label: Text(_kinds[i].$1),
-                  selected: _selected == i,
-                  selectedColor: c.accent,
-                  labelStyle: TextStyle(
-                      color: _selected == i
-                          ? c.onAccent
-                          : c.muted),
-                  onSelected: (_) => setState(() {
-                    _selected = i;
-                    _minutesCtrl.text = '${_kinds[i].$3}';
-                  }),
-                ),
-            ],
+            children: [for (var i = 0; i < _cardioCount; i++) _buildChip(context, i)],
           ),
           const SizedBox(height: 16),
           Text('RECOVERY',
@@ -253,22 +310,12 @@ class _LogDialogState extends State<_LogDialog> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (var i = _cardioCount; i < _kinds.length; i++)
-                ChoiceChip(
-                  label: Text(_kinds[i].$1),
-                  selected: _selected == i,
-                  selectedColor: c.accent,
-                  labelStyle: TextStyle(
-                      color: _selected == i
-                          ? c.onAccent
-                          : c.muted),
-                  onSelected: (_) => setState(() {
-                    _selected = i;
-                    _minutesCtrl.text = '${_kinds[i].$3}';
-                  }),
-                ),
+              for (var i = _cardioCount; i < _kinds.length; i++) _buildChip(context, i),
             ],
           ),
+          const SizedBox(height: 6),
+          Text('Long-press an activity to add it to your favorites.',
+              style: Theme.of(context).textTheme.labelSmall),
           if (_isOther) ...[
             const SizedBox(height: 16),
             TextField(
@@ -310,6 +357,30 @@ class _LogDialogState extends State<_LogDialog> {
           child: const Text('Save'),
         ),
       ],
+    );
+  }
+
+  /// A selectable chip; long-press stars it as a favorite for one-tap
+  /// quick-logging on the home screen. The two "Other" entries can't be
+  /// favorited since quick-logging them would skip the custom name field.
+  Widget _buildChip(BuildContext context, int i) {
+    final c = context.colors;
+    final name = _kinds[i].$1;
+    final canFavorite = i != _otherCardioIndex && i != _otherRecoveryIndex;
+    final isFavorite = canFavorite && _favorites.contains(name);
+    return GestureDetector(
+      onLongPress: canFavorite ? () => _toggleFavorite(name) : null,
+      child: ChoiceChip(
+        avatar: isFavorite ? Icon(Icons.star, size: 14, color: c.accent) : null,
+        label: Text(name),
+        selected: _selected == i,
+        selectedColor: c.accent,
+        labelStyle: TextStyle(color: _selected == i ? c.onAccent : c.muted),
+        onSelected: (_) => setState(() {
+          _selected = i;
+          _minutesCtrl.text = '${_kinds[i].$3}';
+        }),
+      ),
     );
   }
 }

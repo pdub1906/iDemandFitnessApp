@@ -7,6 +7,9 @@ import 'exercise_library.dart';
 Map<String, dynamic> programToJson(Program p) => {
   'id': p.id,
   'name': p.name,
+  'goal': p.goal.name,
+  'category': p.category.name,
+  'subcategory': p.subcategory,
   'days': p.days.map(_dayToJson).toList(),
 };
 
@@ -17,7 +20,34 @@ Map<String, dynamic> _dayToJson(WorkoutDay d) => {
   'estimated_minutes': d.estimatedMinutes,
   'exercises': d.exercises.map(_exerciseToJson).toList(),
   'activities': d.activities.map(activityToJson).toList(),
+  'finisher': d.finisher == null ? null : _finisherToJson(d.finisher!),
 };
+
+Map<String, dynamic> _finisherToJson(Finisher f) => {
+  'name': f.name,
+  'exercise_ids': f.exercises.map((e) => e.id).toList(),
+  'rounds': f.rounds,
+  'work_seconds': f.workSeconds,
+  'rest_seconds': f.restSeconds,
+};
+
+Finisher? _finisherFromJson(Map<String, dynamic>? json) {
+  if (json == null) return null;
+  final exercises = (json['exercise_ids'] as List)
+      .map((id) => exerciseLibrary.firstWhere(
+            (e) => e.id == id,
+            orElse: () => exerciseLibrary.first,
+          ))
+      .toList();
+  if (exercises.isEmpty) return null;
+  return Finisher(
+    name: json['name'] ?? 'Finisher',
+    exercises: exercises,
+    rounds: json['rounds'] ?? 3,
+    workSeconds: json['work_seconds'] ?? 40,
+    restSeconds: json['rest_seconds'] ?? 20,
+  );
+}
 
 Map<String, dynamic> activityToJson(PlannedActivity a) => {
   'id': a.id,
@@ -52,6 +82,15 @@ Program programFromJson(Map<String, dynamic> json) => Program(
   id: json['id'],
   name: json['name'],
   level: UserLevel.intermediate,
+  goal: FitnessGoal.values.firstWhere(
+    (g) => g.name == json['goal'],
+    orElse: () => FitnessGoal.generalFitness,
+  ),
+  category: WorkoutCategory.values.firstWhere(
+    (c) => c.name == json['category'],
+    orElse: () => WorkoutCategory.lifestyle,
+  ),
+  subcategory: json['subcategory'] ?? 'Minimal Equipment Workout',
   days: (json['days'] as List)
       .map((d) => _dayFromJson(Map<String, dynamic>.from(d)))
       .toList(),
@@ -68,6 +107,9 @@ WorkoutDay _dayFromJson(Map<String, dynamic> json) => WorkoutDay(
   activities: (json['activities'] as List? ?? [])
       .map((a) => activityFromJson(Map<String, dynamic>.from(a)))
       .toList(),
+  finisher: json['finisher'] == null
+      ? null
+      : _finisherFromJson(Map<String, dynamic>.from(json['finisher'])),
 );
 
 PlannedExercise _exerciseFromJson(Map<String, dynamic> json) => PlannedExercise(
