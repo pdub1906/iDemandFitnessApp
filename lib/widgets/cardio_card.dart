@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../providers/daily_tracker_provider.dart';
+import '../providers/profile_provider.dart';
 import '../services/database_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/cardio_recommendation.dart';
 import '../utils/minutes_input.dart';
 
 // (name, db kind, default minutes) for every activity the quick-log dialog
@@ -116,6 +120,14 @@ class _CardioCardState extends State<CardioCard> {
     await _load();
   }
 
+  /// One-tap log for the goal/recovery-based cardio recommendation —
+  /// always a cardio activity, never a recovery one.
+  Future<void> _logRecommendation(CardioRecommendation rec) async {
+    await DatabaseService.instance
+        .addCardioEntry(DateTime.now(), rec.minutes, rec.label);
+    await _load();
+  }
+
   Future<void> _delete(String id, bool isSauna) async {
     final db = DatabaseService.instance;
     if (isSauna) {
@@ -163,6 +175,43 @@ class _CardioCardState extends State<CardioCard> {
                 ),
               ],
             ),
+            Builder(builder: (context) {
+              final goal = context.watch<ProfileProvider>().profile.goal;
+              final readiness = context.watch<DailyTrackerProvider>().recovery?.readiness;
+              final rec = recommendedCardio(goal: goal, readiness: readiness);
+              final c = context.colors;
+              return Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.fill,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.directions_run, size: 18, color: c.accent),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${rec.label} · ${rec.minutes} min',
+                                style: Theme.of(context).textTheme.titleMedium),
+                            Text(rec.reason,
+                                style: Theme.of(context).textTheme.labelSmall),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _logRecommendation(rec),
+                        child: const Text('Log It'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
             if (favoriteKinds.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(
