@@ -90,9 +90,13 @@ class Exercise {
       case Equipment.band:
       case Equipment.bodyweight:
         return Difficulty.beginner;
+      case Equipment.cardio:
+        return Difficulty.beginner;
       case Equipment.dumbbell:
       case Equipment.cable:
       case Equipment.machine:
+      case Equipment.kettlebell:
+      case Equipment.sliders:
         return Difficulty.intermediate;
       case Equipment.barbell:
         return Difficulty.advanced;
@@ -245,11 +249,24 @@ enum Equipment {
   barbell,
   machine,
   cable,
+  kettlebell,
+
+  /// Treadmill, bike, rower, stair climber, jump rope and similar.
+  cardio,
+
+  /// Gliding discs/towels used for core and hamstring work.
+  sliders,
 }
 
 extension EquipmentLabel on Equipment {
   String get label {
     switch (this) {
+      case Equipment.kettlebell:
+        return 'Kettlebell';
+      case Equipment.cardio:
+        return 'Cardio Equipment';
+      case Equipment.sliders:
+        return 'Core Sliders';
       case Equipment.band:
         return 'Resistance Band';
       case Equipment.bodyweight:
