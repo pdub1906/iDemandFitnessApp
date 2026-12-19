@@ -7,10 +7,30 @@ import '../models/exercise.dart';
 import '../models/program.dart';
 import '../models/workout_session.dart';
 import '../services/database_service.dart';
+import '../services/notification_service.dart';
 
 enum WeightUnit { lbs, kg }
 
 enum TimerMode { stopwatch, countdown }
+
+/// User-facing override for how the rest timer behaves. [auto] keeps the
+/// existing behavior (countdown once a program prescribes rest times,
+/// stopwatch during the first week of a program that doesn't). The other
+/// two let the user force one style regardless of what the program says.
+enum RestTimerPreference { auto, alwaysCountdown, alwaysCountUp }
+
+extension RestTimerPreferenceLabel on RestTimerPreference {
+  String get label {
+    switch (this) {
+      case RestTimerPreference.auto:
+        return 'Auto';
+      case RestTimerPreference.alwaysCountdown:
+        return 'Countdown';
+      case RestTimerPreference.alwaysCountUp:
+        return 'Count Up (Track Rest)';
+    }
+  }
+}
 
 enum WorkoutState { idle, stretching, active, resting, complete }
 
@@ -59,12 +79,16 @@ class WorkoutProvider extends ChangeNotifier {
 
   Map<String, int> recommendedRest = {};
   DateTime? _restStartTime;
+  int? _countdownTotalSeconds;
 
   // Per-set draft state: exerciseId → list of drafts indexed by set (0-based)
   final Map<String, List<_SetDraft>> _drafts = {};
 
   // Weight unit
   WeightUnit _weightUnit = WeightUnit.lbs;
+
+  // Rest timer style preference
+  RestTimerPreference _restTimerPreference = RestTimerPreference.auto;
 
   // Stretch state
   StretchPhase _currentStretchPhase = StretchPhase.warmUp;
@@ -78,12 +102,30 @@ class WorkoutProvider extends ChangeNotifier {
 
   WorkoutProvider() {
     _loadWeightUnit();
+    _loadRestTimerPreference();
   }
 
   Future<void> _loadWeightUnit() async {
     final raw = await DatabaseService.instance.getWeightUnit();
     _weightUnit = raw == 'kg' ? WeightUnit.kg : WeightUnit.lbs;
     notifyListeners();
+  }
+
+  static const _restTimerPreferenceKey = 'rest_timer_preference';
+
+  Future<void> _loadRestTimerPreference() async {
+    final raw = await DatabaseService.instance.kvGetString(_restTimerPreferenceKey);
+    _restTimerPreference = RestTimerPreference.values.firstWhere(
+      (p) => p.name == raw,
+      orElse: () => RestTimerPreference.auto,
+    );
+    notifyListeners();
+  }
+
+  Future<void> setRestTimerPreference(RestTimerPreference pref) async {
+    _restTimerPreference = pref;
+    notifyListeners();
+    await DatabaseService.instance.kvSetString(_restTimerPreferenceKey, pref.name);
   }
 
   // ─── Getters ───────────────────────────────────────────────────────────────
@@ -96,6 +138,7 @@ class WorkoutProvider extends ChangeNotifier {
   TimerMode get timerMode => _timerMode;
   WorkoutState get state => _state;
   WeightUnit get weightUnit => _weightUnit;
+  RestTimerPreference get restTimerPreference => _restTimerPreference;
 
   /// Total weight × reps across every completed set, in lbs.
   double get totalVolumeLbs =>
@@ -186,16 +229,28 @@ class WorkoutProvider extends ChangeNotifier {
     required bool isFirstWeek,
     Map<String, int>? previousRestAverages,
   }) {
+    // Fire-and-forget: don't block starting the workout on the permission
+    // dialog. If denied, rest-complete alerts just silently don't fire —
+    // the on-screen timer and vibration-on-complete still work as before.
+    NotificationService.requestPermission();
     _program = program;
     _currentDay = day;
     _currentExerciseIndex = 0;
     _currentSet = 1;
-    // Count down when rest is prescribed by the program or learned from
-    // history; otherwise use a stopwatch for the first week to learn it.
-    final hasPrescribedRest = day.exercises.any((pe) => pe.restSeconds != null);
-    _timerMode = isFirstWeek && !hasPrescribedRest
-        ? TimerMode.stopwatch
-        : TimerMode.countdown;
+    switch (_restTimerPreference) {
+      case RestTimerPreference.alwaysCountdown:
+        _timerMode = TimerMode.countdown;
+      case RestTimerPreference.alwaysCountUp:
+        _timerMode = TimerMode.stopwatch;
+      case RestTimerPreference.auto:
+        // Count down when rest is prescribed by the program or learned
+        // from history; otherwise use a stopwatch for the first week to
+        // learn it.
+        final hasPrescribedRest = day.exercises.any((pe) => pe.restSeconds != null);
+        _timerMode = isFirstWeek && !hasPrescribedRest
+            ? TimerMode.stopwatch
+            : TimerMode.countdown;
+    }
     recommendedRest = previousRestAverages ?? {};
 
     _session = WorkoutSession(
@@ -288,13 +343,18 @@ class WorkoutProvider extends ChangeNotifier {
     _state = WorkoutState.resting;
 
     if (_timerMode == TimerMode.countdown) {
-      // Prefer learned rest averages, then the program's prescribed rest.
+      // Prefer the program's prescribed rest — it's an explicit authoring
+      // decision and shouldn't be silently overridden by a learned average
+      // (e.g. a single rushed test session). Learned averages only fill in
+      // for exercises the program doesn't prescribe a rest time for.
       final plannedRest = _currentDay?.exercises
           .where((pe) => pe.exercise.id == exerciseId)
           .firstOrNull
           ?.restSeconds;
-      _timerSeconds = recommendedRest[exerciseId] ?? plannedRest ?? 90;
+      _timerSeconds = plannedRest ?? recommendedRest[exerciseId] ?? 90;
+      _countdownTotalSeconds = _timerSeconds;
       _startCountdown();
+      NotificationService.scheduleRestComplete(Duration(seconds: _timerSeconds));
     } else {
       _timerSeconds = 0;
       _startStopwatch();
@@ -348,6 +408,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (_state == WorkoutState.resting) {
       _timer?.cancel();
       _restStartTime = null;
+      NotificationService.cancelRestComplete();
       _state = WorkoutState.active;
     }
 
@@ -356,6 +417,7 @@ class WorkoutProvider extends ChangeNotifier {
 
   void endRest() {
     _timer?.cancel();
+    NotificationService.cancelRestComplete();
 
     if (_restStartTime != null && currentExercise != null) {
       final elapsed = DateTime.now().difference(_restStartTime!).inSeconds;
@@ -406,6 +468,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (_state == WorkoutState.stretching) return;
     _timer?.cancel();
     _restStartTime = null;
+    NotificationService.cancelRestComplete();
     _advanceToNextExercise();
   }
 
@@ -415,6 +478,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (_currentExerciseIndex <= 0 || _state == WorkoutState.stretching) return;
     _timer?.cancel();
     _restStartTime = null;
+    NotificationService.cancelRestComplete();
     _currentExerciseIndex--;
     _currentSet = 1;
     _state = WorkoutState.active;
@@ -425,6 +489,7 @@ class WorkoutProvider extends ChangeNotifier {
     if (isLastExercise || _state == WorkoutState.stretching) return;
     _timer?.cancel();
     _restStartTime = null;
+    NotificationService.cancelRestComplete();
     _currentExerciseIndex++;
     _currentSet = 1;
     _state = WorkoutState.active;
@@ -454,7 +519,9 @@ class WorkoutProvider extends ChangeNotifier {
 
   Future<void> _finishWorkout() async {
     _timer?.cancel();
+    NotificationService.cancelRestComplete();
     lastSessionDuration = DateTime.now().difference(_session!.date);
+    _session!.durationSeconds = lastSessionDuration!.inSeconds;
 
     // Compare this session's sets against the all-time best per exercise,
     // logged BEFORE saving so this session doesn't count against itself.
@@ -530,6 +597,32 @@ class WorkoutProvider extends ChangeNotifier {
       _timerSeconds++;
       notifyListeners();
     });
+  }
+
+  /// Re-anchors the visible rest timer to wall-clock time. Dart's
+  /// `Timer.periodic` stops ticking while the app is backgrounded, so the
+  /// on-screen countdown/stopwatch would otherwise be stale (or stuck)
+  /// when the user reopens the app mid-rest. Call this on
+  /// `AppLifecycleState.resumed`.
+  void recalculateTimerFromWallClock() {
+    if (_state != WorkoutState.resting || _restStartTime == null) return;
+    final elapsed = DateTime.now().difference(_restStartTime!).inSeconds;
+
+    if (_timerMode == TimerMode.countdown) {
+      final total = _countdownTotalSeconds ?? _timerSeconds;
+      final remaining = total - elapsed;
+      if (remaining <= 0) {
+        _timer?.cancel();
+        _timerSeconds = 0;
+        _onTimerComplete();
+      } else {
+        _timerSeconds = remaining;
+        notifyListeners();
+      }
+    } else {
+      _timerSeconds = elapsed;
+      notifyListeners();
+    }
   }
 
   Future<void> _onTimerComplete() async {

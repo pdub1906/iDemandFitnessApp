@@ -4,21 +4,39 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'config/supabase_config.dart';
 import 'providers/challenge_provider.dart';
+import 'providers/connected_apps_provider.dart';
 import 'providers/daily_tracker_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/workout_provider.dart';
 import 'screens/home_screen.dart';
+import 'services/notification_service.dart';
 import 'theme/app_colors.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   // sqflite only ships native bindings for iOS/Android; on desktop we
   // swap in the FFI implementation so the database works everywhere.
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
+
+  // No-ops until lib/config/supabase_config.dart has real project
+  // credentials, so the app runs exactly as before in the meantime.
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.anonKey,
+    );
+  }
+
+  await NotificationService.initialize();
+
   runApp(const IDemandFitnessApp());
 }
 
@@ -34,6 +52,7 @@ class IDemandFitnessApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => DailyTrackerProvider()),
         ChangeNotifierProvider(create: (_) => ProfileProvider()),
         ChangeNotifierProvider(create: (_) => ChallengeProvider()),
+        ChangeNotifierProvider(create: (_) => ConnectedAppsProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) => MaterialApp(
