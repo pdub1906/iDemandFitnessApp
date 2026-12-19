@@ -1,15 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vibration/vibration.dart';
 import '../data/exercise_library.dart';
 import '../models/exercise.dart';
 import '../models/program.dart';
+import '../providers/daily_tracker_provider.dart';
+import '../providers/profile_provider.dart';
 import '../providers/workout_provider.dart';
+import '../services/database_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/cardio_recommendation.dart';
 import '../widgets/muscle_diagram.dart';
+import 'share_workout_screen.dart';
 
 Future<void> _showReplaceSheet(
   BuildContext context,
@@ -42,14 +46,37 @@ Future<void> _showReplaceSheet(
   }
 }
 
-class _ReplaceSheet extends StatelessWidget {
+class _ReplaceSheet extends StatefulWidget {
   final List<Exercise> similar;
   final List<Exercise> others;
 
   const _ReplaceSheet({required this.similar, required this.others});
 
   @override
+  State<_ReplaceSheet> createState() => _ReplaceSheetState();
+}
+
+class _ReplaceSheetState extends State<_ReplaceSheet> {
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final query = _query.trim().toLowerCase();
+    final similar = query.isEmpty
+        ? widget.similar
+        : widget.similar.where((e) => e.name.toLowerCase().contains(query)).toList();
+    final others = query.isEmpty
+        ? widget.others
+        : widget.others.where((e) => e.name.toLowerCase().contains(query)).toList();
+    final noResults = query.isNotEmpty && similar.isEmpty && others.isEmpty;
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(24),
@@ -59,6 +86,33 @@ class _ReplaceSheet extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
+          TextField(
+            controller: _searchCtrl,
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              hintText: 'Search exercises…',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => setState(() {
+                        _searchCtrl.clear();
+                        _query = '';
+                      }),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (noResults)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'No exercises match "$query".',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           if (similar.isNotEmpty) ...[
             Text(
               'SAME MUSCLE GROUP',
@@ -124,12 +178,22 @@ class ActiveWorkoutScreen extends StatefulWidget {
   State<ActiveWorkoutScreen> createState() => _ActiveWorkoutScreenState();
 }
 
-class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
+class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
+    with WidgetsBindingObserver {
   bool _finisherDone = false;
+  bool _cardioLogged = false;
+
+  Future<void> _logRecommendedCardio(CardioRecommendation rec) async {
+    if (_cardioLogged) return; // guards a fast double-tap before the first await resolves
+    setState(() => _cardioLogged = true);
+    await DatabaseService.instance
+        .addCardioEntry(DateTime.now(), rec.minutes, rec.label);
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<WorkoutProvider>().startSession(
         program: widget.program,
@@ -138,6 +202,19 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
         previousRestAverages: widget.previousRestAverages,
       );
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<WorkoutProvider>().recalculateTimerFromWallClock();
+    }
   }
 
   String _formatTime(int seconds) {
@@ -267,6 +344,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                 MuscleDiagramCard(
                   primaryMuscles: exercise.exercise.primaryMuscles,
                   secondaryMuscles: exercise.exercise.secondaryMuscles,
+                  stabilizerMuscles: exercise.exercise.stabilizerMuscles,
                 ),
                 const SizedBox(height: 16),
 
@@ -510,18 +588,55 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              Builder(builder: (context) {
+                final goal = context.watch<ProfileProvider>().profile.goal;
+                final readiness =
+                    context.watch<DailyTrackerProvider>().recovery?.readiness;
+                final rec = recommendedCardio(goal: goal, readiness: readiness);
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.directions_run, size: 18, color: c.accent),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${rec.label} · ${rec.minutes} min',
+                                  style: Theme.of(context).textTheme.titleMedium),
+                              Text(rec.reason,
+                                  style: Theme.of(context).textTheme.labelSmall),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _cardioLogged
+                              ? null
+                              : () => _logRecommendedCardio(rec),
+                          child: Text(_cardioLogged ? 'Logged ✓' : 'Log It'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
               const Spacer(),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _shareSummary(
-                        provider,
-                        widget.day.name,
-                        unit,
-                        unitLabel,
-                        volume,
-                        setCount,
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ShareWorkoutScreen(
+                            session: provider.session!,
+                            workoutTitle:
+                                '${widget.day.name} · ${widget.day.description}',
+                          ),
+                        ),
                       ),
                       icon: Icon(Icons.share_outlined, size: 18, color: c.ink),
                       label: Text('Share', style: TextStyle(color: c.ink)),
@@ -554,30 +669,6 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
       return 'Solid effort (avg RPE ${avgRpe.toStringAsFixed(1)}). Keep hydration and protein up today.';
     }
     return 'Light-moderate session (avg RPE ${avgRpe.toStringAsFixed(1)}) — you should be well set up for tomorrow.';
-  }
-
-  void _shareSummary(
-    WorkoutProvider provider,
-    String dayName,
-    WeightUnit unit,
-    String unitLabel,
-    double volume,
-    int setCount,
-  ) {
-    final duration = provider.lastSessionDuration;
-    final lines = <String>[
-      '$dayName — workout complete',
-      if (duration != null) 'Time: ${_formatTime(duration.inSeconds)}',
-      'Volume: ${volume.round()} $unitLabel',
-      'Sets: $setCount',
-      if (provider.lastPrs.isNotEmpty) ...[
-        '',
-        'PRs hit:',
-        for (final pr in provider.lastPrs)
-          '  ${pr.exerciseName} — ${(unit == WeightUnit.kg ? pr.weightLbs / 2.20462 : pr.weightLbs).round()} $unitLabel × ${pr.reps}',
-      ],
-    ];
-    Share.share(lines.join('\n'));
   }
 }
 
@@ -1184,24 +1275,79 @@ class _FinisherScreen extends StatefulWidget {
   State<_FinisherScreen> createState() => _FinisherScreenState();
 }
 
-class _FinisherScreenState extends State<_FinisherScreen> {
+class _FinisherScreenState extends State<_FinisherScreen> with WidgetsBindingObserver {
   int _round = 1;
   int _stationIndex = 0;
   _FinisherPhase _phase = _FinisherPhase.work;
   late int _secondsLeft;
+  int _phaseTotalSeconds = 0;
+  DateTime? _phaseStartTime;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _secondsLeft = widget.finisher.workSeconds;
+    _phaseTotalSeconds = widget.finisher.workSeconds;
+    _phaseStartTime = DateTime.now();
     _startTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
+  }
+
+  // Timer.periodic stops firing while the app is backgrounded, so without
+  // this the displayed countdown would just freeze at whatever value it
+  // was showing when backgrounded — same class of bug already fixed for
+  // the main between-sets rest timer, but this screen has its own
+  // self-contained timer that needs the same wall-clock re-anchoring.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _phaseStartTime == null) return;
+    var elapsed = DateTime.now().difference(_phaseStartTime!).inSeconds;
+    if (elapsed < _phaseTotalSeconds) {
+      setState(() => _secondsLeft = _phaseTotalSeconds - elapsed);
+      return;
+    }
+
+    // Backgrounded through more than just the current phase — walk forward
+    // through every phase/station/round the real elapsed time implies
+    // (same transition rules as _advance()), instead of only the next one,
+    // so a long backgrounding doesn't understate progress. No buzz/haptic
+    // per skipped phase here — those only fire for a live countdown.
+    final f = widget.finisher;
+    while (elapsed >= _phaseTotalSeconds) {
+      if (_phaseTotalSeconds <= 0) break; // defensive: avoid an infinite loop
+      elapsed -= _phaseTotalSeconds;
+      final isLastStation = _stationIndex == f.exercises.length - 1;
+      final isLastRound = _round == f.rounds;
+      if (_phase == _FinisherPhase.work && isLastStation && isLastRound) {
+        _finish();
+        return;
+      }
+      if (_phase == _FinisherPhase.work && f.restSeconds > 0) {
+        _phase = _FinisherPhase.rest;
+        _phaseTotalSeconds = f.restSeconds;
+      } else {
+        _phase = _FinisherPhase.work;
+        if (isLastStation) {
+          _stationIndex = 0;
+          _round++;
+        } else {
+          _stationIndex++;
+        }
+        _phaseTotalSeconds = f.workSeconds;
+      }
+    }
+    setState(() {
+      _phaseStartTime = DateTime.now().subtract(Duration(seconds: elapsed));
+      _secondsLeft = _phaseTotalSeconds - elapsed;
+    });
   }
 
   void _startTimer() {
@@ -1233,9 +1379,11 @@ class _FinisherScreenState extends State<_FinisherScreen> {
 
     _buzz();
     setState(() {
+      _phaseStartTime = DateTime.now();
       if (_phase == _FinisherPhase.work && f.restSeconds > 0) {
         _phase = _FinisherPhase.rest;
         _secondsLeft = f.restSeconds;
+        _phaseTotalSeconds = f.restSeconds;
       } else {
         _phase = _FinisherPhase.work;
         if (isLastStation) {
@@ -1245,6 +1393,7 @@ class _FinisherScreenState extends State<_FinisherScreen> {
           _stationIndex++;
         }
         _secondsLeft = f.workSeconds;
+        _phaseTotalSeconds = f.workSeconds;
       }
     });
   }

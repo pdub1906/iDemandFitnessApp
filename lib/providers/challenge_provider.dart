@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/challenge.dart';
+import '../services/database_service.dart';
 
 /// Tracks the user's one active challenge plus a history of past ones.
-/// Persisted as JSON in shared_preferences.
+/// Persisted as JSON via [DatabaseService].
 class ChallengeProvider extends ChangeNotifier {
   static const _activeKey = 'challenge_active';
   static const _historyKey = 'challenge_history';
@@ -23,14 +23,14 @@ class ChallengeProvider extends ChangeNotifier {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final historyRaw = prefs.getString(_historyKey);
+    final db = DatabaseService.instance;
+    final historyRaw = await db.kvGetString(_historyKey);
     if (historyRaw != null) {
       _history = (jsonDecode(historyRaw) as List)
           .map((j) => Challenge.fromJson(j))
           .toList();
     }
-    final activeRaw = prefs.getString(_activeKey);
+    final activeRaw = await db.kvGetString(_activeKey);
     if (activeRaw != null) {
       _active = Challenge.fromJson(jsonDecode(activeRaw));
       // A challenge that's run past its end date moves to history.
@@ -45,13 +45,10 @@ class ChallengeProvider extends ChangeNotifier {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (_active != null) {
-      await prefs.setString(_activeKey, jsonEncode(_active!.toJson()));
-    } else {
-      await prefs.remove(_activeKey);
-    }
-    await prefs.setString(
+    final db = DatabaseService.instance;
+    await db.kvSetString(
+        _activeKey, _active != null ? jsonEncode(_active!.toJson()) : null);
+    await db.kvSetString(
         _historyKey, jsonEncode(_history.map((c) => c.toJson()).toList()));
   }
 

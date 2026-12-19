@@ -107,34 +107,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   }
 
   String _muscleNames(Exercise e) =>
-      e.primaryMuscles.map(_muscleName).join(', ');
-
-  static String _muscleName(MuscleGroup g) {
-    switch (g) {
-      case MuscleGroup.chest:
-        return 'Chest';
-      case MuscleGroup.back:
-        return 'Back';
-      case MuscleGroup.shoulders:
-        return 'Shoulders';
-      case MuscleGroup.biceps:
-        return 'Biceps';
-      case MuscleGroup.triceps:
-        return 'Triceps';
-      case MuscleGroup.forearms:
-        return 'Forearms';
-      case MuscleGroup.core:
-        return 'Core';
-      case MuscleGroup.quads:
-        return 'Quads';
-      case MuscleGroup.hamstrings:
-        return 'Hamstrings';
-      case MuscleGroup.glutes:
-        return 'Glutes';
-      case MuscleGroup.calves:
-        return 'Calves';
-    }
-  }
+      e.primaryMuscles.map((g) => g.label).join(', ');
 
   Future<void> _swapExercise(PlannedExercise planned) async {
     final current = planned.exercise;
@@ -363,14 +336,22 @@ class _ActivitiesCard extends StatelessWidget {
     switch (t) {
       case ActivityType.walk:
         return Icons.directions_walk;
+      case ActivityType.inclineWalk:
+        return Icons.directions_walk;
       case ActivityType.run:
         return Icons.directions_run;
       case ActivityType.jog:
+        return Icons.directions_run;
+      case ActivityType.sprintIntervals:
+        return Icons.directions_run;
+      case ActivityType.treadmill:
         return Icons.directions_run;
       case ActivityType.stairMaster:
         return Icons.stairs_outlined;
       case ActivityType.cycling:
         return Icons.directions_bike;
+      case ActivityType.elliptical:
+        return Icons.fitness_center;
       case ActivityType.swim:
         return Icons.pool_outlined;
       case ActivityType.rowing:
@@ -579,20 +560,70 @@ class _PhaseCard extends StatelessWidget {
   }
 }
 
-class _SwapSheet extends StatelessWidget {
+class _SwapSheet extends StatefulWidget {
   final List<Exercise> similar;
   final List<Exercise> others;
 
   const _SwapSheet({required this.similar, required this.others});
 
   @override
+  State<_SwapSheet> createState() => _SwapSheetState();
+}
+
+class _SwapSheetState extends State<_SwapSheet> {
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final query = _query.trim().toLowerCase();
+    final similar = query.isEmpty
+        ? widget.similar
+        : widget.similar.where((e) => e.name.toLowerCase().contains(query)).toList();
+    final others = query.isEmpty
+        ? widget.others
+        : widget.others.where((e) => e.name.toLowerCase().contains(query)).toList();
+    final noResults = query.isNotEmpty && similar.isEmpty && others.isEmpty;
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text('Swap exercise', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
+          TextField(
+            controller: _searchCtrl,
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              hintText: 'Search exercises…',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => setState(() {
+                        _searchCtrl.clear();
+                        _query = '';
+                      }),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (noResults)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'No exercises match "$query".',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           if (similar.isNotEmpty) ...[
             Text(
               'SAME MUSCLE GROUP',

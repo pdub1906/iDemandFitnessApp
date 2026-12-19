@@ -29,12 +29,13 @@ class DatabaseService {
     final path = join(await getDatabasesPath(), 'idemand_fitness.db');
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, v) async {
         await db.execute('''
         CREATE TABLE sessions (
           id TEXT PRIMARY KEY, program_id TEXT, workout_day_id TEXT,
-          date TEXT, is_complete INTEGER DEFAULT 0
+          date TEXT, is_complete INTEGER DEFAULT 0,
+          duration_seconds INTEGER DEFAULT 0, note TEXT
         )''');
         await db.execute('''
         CREATE TABLE set_logs (
@@ -56,6 +57,11 @@ class DatabaseService {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE set_logs ADD COLUMN rpe INTEGER');
+        }
+        if (oldVersion < 3) {
+          await db.execute(
+              'ALTER TABLE sessions ADD COLUMN duration_seconds INTEGER DEFAULT 0');
+          await db.execute('ALTER TABLE sessions ADD COLUMN note TEXT');
         }
       },
     );
@@ -107,6 +113,8 @@ class DatabaseService {
         'workout_day_id': session.workoutDayId,
         'date': session.date.toIso8601String(),
         'is_complete': session.isComplete,
+        'duration_seconds': session.durationSeconds,
+        'note': session.note,
         'sets': session.sets
             .map((s) => {
                   'id': s.id,
@@ -137,6 +145,8 @@ class DatabaseService {
           'workout_day_id': session.workoutDayId,
           'date': session.date.toIso8601String(),
           'is_complete': session.isComplete ? 1 : 0,
+          'duration_seconds': session.durationSeconds,
+          'note': session.note,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
         for (final s in session.sets) {
           await txn.insert('set_logs', {
@@ -153,6 +163,22 @@ class DatabaseService {
           });
         }
       });
+    }
+  }
+
+  /// Update the personal note on an already-saved session — used when a
+  /// user adds or edits a note while re-sharing a past workout.
+  Future<void> updateSessionNote(String sessionId, String? note) async {
+    if (kIsWeb) {
+      final sessions = await _prefGetSessions();
+      final i = sessions.indexWhere((s) => s['id'] == sessionId);
+      if (i == -1) return;
+      sessions[i]['note'] = note;
+      await _prefSaveSessions(sessions);
+    } else {
+      final db = await _sqlite;
+      await db.update('sessions', {'note': note},
+          where: 'id = ?', whereArgs: [sessionId]);
     }
   }
 
@@ -195,6 +221,8 @@ class DatabaseService {
                 workoutDayId: s['workout_day_id'],
                 date: DateTime.parse(s['date']),
                 isComplete: true,
+                durationSeconds: (s['duration_seconds'] as int?) ?? 0,
+                note: s['note'] as String?,
                 sets: (s['sets'] as List)
                     .map((sl) => SetLog(
                           id: sl['id'],
@@ -234,6 +262,8 @@ class DatabaseService {
           workoutDayId: row['workout_day_id'] as String,
           date: DateTime.parse(row['date'] as String),
           isComplete: true,
+          durationSeconds: (row['duration_seconds'] as int?) ?? 0,
+          note: row['note'] as String?,
           sets: setRows.map((r) => SetLog(
                 id: r['id'] as String, exerciseId: r['exercise_id'] as String,
                 setNumber: r['set_number'] as int, weight: r['weight'] as double,
@@ -552,5 +582,73 @@ class DatabaseService {
   Future<void> saveWeightUnit(String unit) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_weightUnitKey, unit);
+  }
+
+  // ─── Generic key/value helpers ──────────────────────────────────────────────
+  // A single, audited place for the scalar/settings-style values that don't
+  // warrant their own SQL table (profile fields, challenge JSON blobs, daily
+  // tracker entries). Centralizes null-handling so "clear this field" can't
+  // silently leave a stale value behind in one call site but not another —
+  // that's exactly the class of bug that motivated this consolidation.
+
+  Future<String?> kvGetString(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(key);
+  }
+
+  Future<void> kvSetString(String key, String? value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setString(key, value);
+    }
+  }
+
+  Future<int?> kvGetInt(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(key);
+  }
+
+  Future<void> kvSetInt(String key, int? value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setInt(key, value);
+    }
+  }
+
+  Future<double?> kvGetDouble(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(key);
+  }
+
+  Future<void> kvSetDouble(String key, double? value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setDouble(key, value);
+    }
+  }
+
+  Future<bool?> kvGetBool(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(key);
+  }
+
+  Future<void> kvSetBool(String key, bool? value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (value == null) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setBool(key, value);
+    }
+  }
+
+  Future<void> kvRemove(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(key);
   }
 }

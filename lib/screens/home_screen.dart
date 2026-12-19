@@ -36,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: switch (_selectedTab) {
         0 => _DashboardTab(
           onViewChallenges: () => setState(() => _selectedTab = 2),
+          onViewProfile: () => setState(() => _selectedTab = 4),
         ),
         1 => const ProgramsScreen(),
         2 => const ChallengesScreen(),
@@ -81,8 +82,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _DashboardTab extends StatefulWidget {
   final VoidCallback onViewChallenges;
+  final VoidCallback onViewProfile;
 
-  const _DashboardTab({required this.onViewChallenges});
+  const _DashboardTab({required this.onViewChallenges, required this.onViewProfile});
 
   @override
   State<_DashboardTab> createState() => _DashboardTabState();
@@ -234,7 +236,8 @@ class _DashboardTabState extends State<_DashboardTab> {
       return const SizedBox.shrink();
     }
     final nextDay = _nextDay;
-    final userName = context.watch<ProfileProvider>().profile.name;
+    final profileProvider = context.watch<ProfileProvider>();
+    final userName = profileProvider.profile.name;
     final greeting = userName.isEmpty
         ? 'Good morning'
         : 'Good morning, $userName';
@@ -285,6 +288,11 @@ class _DashboardTabState extends State<_DashboardTab> {
               ],
             ),
             const SizedBox(height: 32),
+
+            if (profileProvider.loaded && userName.isEmpty) ...[
+              _SetUpProfileBanner(onTap: widget.onViewProfile),
+              const SizedBox(height: 16),
+            ],
 
             Row(
               children: [
@@ -367,6 +375,52 @@ class _DashboardTabState extends State<_DashboardTab> {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One-time nudge shown until the user fills in their name on Profile —
+/// so a brand-new install isn't silently assigned a program without ever
+/// being asked about goal, experience, equipment, or schedule.
+class _SetUpProfileBanner extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SetUpProfileBanner({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Card(
+      color: c.accent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.person_outline, color: c.onAccent, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Set up your profile',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: c.onAccent)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tell us your goal, experience, and equipment so we can recommend the right program.',
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: c.onAccent.withValues(alpha: 0.85)),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: c.onAccent),
+            ],
+          ),
         ),
       ),
     );

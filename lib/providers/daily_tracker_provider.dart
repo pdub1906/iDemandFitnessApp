@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/database_service.dart';
 
 String _todayKey() {
   final now = DateTime.now();
@@ -7,8 +7,8 @@ String _todayKey() {
 }
 
 /// Tracks today's water intake, protein intake, calorie intake, and
-/// recovery check-in. Each value is keyed by calendar date in
-/// shared_preferences, so it naturally resets at midnight without any
+/// recovery check-in. Each value is keyed by calendar date via
+/// [DatabaseService], so it naturally resets at midnight without any
 /// cleanup logic.
 class DailyTrackerProvider extends ChangeNotifier {
   static const _waterGoalKey = 'water_goal_cups';
@@ -48,41 +48,37 @@ class DailyTrackerProvider extends ChangeNotifier {
     bool done = true,
     int? minutes,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final db = DatabaseService.instance;
     final day = _todayKey();
     final key = _actionKey(action);
     if (done) {
       _actionsDone[action] = minutes;
-      await prefs.setBool('recovery_done_${key}_$day', true);
-      if (minutes != null) {
-        await prefs.setInt('recovery_done_min_${key}_$day', minutes);
-      } else {
-        await prefs.remove('recovery_done_min_${key}_$day');
-      }
+      await db.kvSetBool('recovery_done_${key}_$day', true);
+      await db.kvSetInt('recovery_done_min_${key}_$day', minutes);
     } else {
       _actionsDone.remove(action);
-      await prefs.remove('recovery_done_${key}_$day');
-      await prefs.remove('recovery_done_min_${key}_$day');
+      await db.kvRemove('recovery_done_${key}_$day');
+      await db.kvRemove('recovery_done_min_${key}_$day');
     }
     notifyListeners();
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final db = DatabaseService.instance;
     final day = _todayKey();
-    _waterCups = prefs.getInt('water_$day') ?? 0;
-    _proteinGrams = prefs.getInt('protein_$day') ?? 0;
-    _caloriesKcal = prefs.getInt('calories_$day') ?? 0;
-    waterGoalCups = prefs.getInt(_waterGoalKey) ?? 8;
-    proteinGoalGrams = prefs.getInt(_proteinGoalKey) ?? 150;
-    caloriesGoalKcal = prefs.getInt(_caloriesGoalKey) ?? 2000;
+    _waterCups = await db.kvGetInt('water_$day') ?? 0;
+    _proteinGrams = await db.kvGetInt('protein_$day') ?? 0;
+    _caloriesKcal = await db.kvGetInt('calories_$day') ?? 0;
+    waterGoalCups = await db.kvGetInt(_waterGoalKey) ?? 8;
+    proteinGoalGrams = await db.kvGetInt(_proteinGoalKey) ?? 150;
+    caloriesGoalKcal = await db.kvGetInt(_caloriesGoalKey) ?? 2000;
 
-    final sleep = prefs.getDouble('recovery_sleep_$day');
-    final energy = prefs.getInt('recovery_energy_$day');
-    final soreness = prefs.getInt('recovery_soreness_$day');
-    final stress = prefs.getInt('recovery_stress_$day');
-    final mood = prefs.getInt('recovery_mood_$day');
-    final intensity = prefs.getInt('recovery_intensity_$day');
+    final sleep = await db.kvGetDouble('recovery_sleep_$day');
+    final energy = await db.kvGetInt('recovery_energy_$day');
+    final soreness = await db.kvGetInt('recovery_soreness_$day');
+    final stress = await db.kvGetInt('recovery_stress_$day');
+    final mood = await db.kvGetInt('recovery_mood_$day');
+    final intensity = await db.kvGetInt('recovery_intensity_$day');
     if (energy != null && soreness != null && stress != null && mood != null) {
       _recovery = RecoveryCheckIn(
         sleepHours: sleep ?? 7,
@@ -91,16 +87,16 @@ class DailyTrackerProvider extends ChangeNotifier {
         stress: stress,
         mood: mood,
         workoutIntensity: intensity ?? 3,
-        waterCompleted: prefs.getBool('recovery_water_$day') ?? false,
-        proteinCompleted: prefs.getBool('recovery_protein_$day') ?? false,
+        waterCompleted: await db.kvGetBool('recovery_water_$day') ?? false,
+        proteinCompleted: await db.kvGetBool('recovery_protein_$day') ?? false,
       );
     }
 
     _actionsDone.clear();
     for (final action in recoveryActionDurations.keys) {
       final key = _actionKey(action);
-      if (prefs.getBool('recovery_done_${key}_$day') ?? false) {
-        _actionsDone[action] = prefs.getInt('recovery_done_min_${key}_$day');
+      if (await db.kvGetBool('recovery_done_${key}_$day') ?? false) {
+        _actionsDone[action] = await db.kvGetInt('recovery_done_min_${key}_$day');
       }
     }
     notifyListeners();
@@ -109,37 +105,36 @@ class DailyTrackerProvider extends ChangeNotifier {
   Future<void> addWater(int deltaCups) async {
     _waterCups = (_waterCups + deltaCups).clamp(0, 99);
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('water_${_todayKey()}', _waterCups);
+    await DatabaseService.instance.kvSetInt('water_${_todayKey()}', _waterCups);
   }
 
   Future<void> addProtein(int deltaGrams) async {
     _proteinGrams = (_proteinGrams + deltaGrams).clamp(0, 999);
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('protein_${_todayKey()}', _proteinGrams);
+    await DatabaseService.instance
+        .kvSetInt('protein_${_todayKey()}', _proteinGrams);
   }
 
   Future<void> addCalories(int deltaKcal) async {
     _caloriesKcal = (_caloriesKcal + deltaKcal).clamp(0, 9999);
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('calories_${_todayKey()}', _caloriesKcal);
+    await DatabaseService.instance
+        .kvSetInt('calories_${_todayKey()}', _caloriesKcal);
   }
 
   Future<void> setGoals({int? waterCups, int? proteinGrams, int? caloriesKcal}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final db = DatabaseService.instance;
     if (waterCups != null) {
       waterGoalCups = waterCups;
-      await prefs.setInt(_waterGoalKey, waterCups);
+      await db.kvSetInt(_waterGoalKey, waterCups);
     }
     if (proteinGrams != null) {
       proteinGoalGrams = proteinGrams;
-      await prefs.setInt(_proteinGoalKey, proteinGrams);
+      await db.kvSetInt(_proteinGoalKey, proteinGrams);
     }
     if (caloriesKcal != null) {
       caloriesGoalKcal = caloriesKcal;
-      await prefs.setInt(_caloriesGoalKey, caloriesKcal);
+      await db.kvSetInt(_caloriesGoalKey, caloriesKcal);
     }
     notifyListeners();
   }
@@ -147,16 +142,16 @@ class DailyTrackerProvider extends ChangeNotifier {
   Future<void> logRecovery(RecoveryCheckIn checkIn) async {
     _recovery = checkIn;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final db = DatabaseService.instance;
     final day = _todayKey();
-    await prefs.setDouble('recovery_sleep_$day', checkIn.sleepHours);
-    await prefs.setInt('recovery_energy_$day', checkIn.energy);
-    await prefs.setInt('recovery_soreness_$day', checkIn.soreness);
-    await prefs.setInt('recovery_stress_$day', checkIn.stress);
-    await prefs.setInt('recovery_mood_$day', checkIn.mood);
-    await prefs.setInt('recovery_intensity_$day', checkIn.workoutIntensity);
-    await prefs.setBool('recovery_water_$day', checkIn.waterCompleted);
-    await prefs.setBool('recovery_protein_$day', checkIn.proteinCompleted);
+    await db.kvSetDouble('recovery_sleep_$day', checkIn.sleepHours);
+    await db.kvSetInt('recovery_energy_$day', checkIn.energy);
+    await db.kvSetInt('recovery_soreness_$day', checkIn.soreness);
+    await db.kvSetInt('recovery_stress_$day', checkIn.stress);
+    await db.kvSetInt('recovery_mood_$day', checkIn.mood);
+    await db.kvSetInt('recovery_intensity_$day', checkIn.workoutIntensity);
+    await db.kvSetBool('recovery_water_$day', checkIn.waterCompleted);
+    await db.kvSetBool('recovery_protein_$day', checkIn.proteinCompleted);
   }
 
   /// Today's water/protein completion so far, used to pre-fill the

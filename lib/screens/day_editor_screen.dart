@@ -531,32 +531,6 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
   Difficulty? _difficultyFilter;
   FitnessGoal? _goalFilter;
 
-  static String _muscleName(MuscleGroup g) {
-    switch (g) {
-      case MuscleGroup.chest:
-        return 'Chest';
-      case MuscleGroup.back:
-        return 'Back';
-      case MuscleGroup.shoulders:
-        return 'Shoulders';
-      case MuscleGroup.biceps:
-        return 'Biceps';
-      case MuscleGroup.triceps:
-        return 'Triceps';
-      case MuscleGroup.forearms:
-        return 'Forearms';
-      case MuscleGroup.core:
-        return 'Core';
-      case MuscleGroup.quads:
-        return 'Quads';
-      case MuscleGroup.hamstrings:
-        return 'Hamstrings';
-      case MuscleGroup.glutes:
-        return 'Glutes';
-      case MuscleGroup.calves:
-        return 'Calves';
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -618,7 +592,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                   style: TextStyle(color: c.muted)),
             ),
           for (final entry in groups.entries) ...[
-            Text(_muscleName(entry.key).toUpperCase(),
+            Text(entry.key.label.toUpperCase(),
                 style: Theme.of(context)
                     .textTheme
                     .labelSmall

@@ -7,6 +7,13 @@ class WorkoutSession {
   final List<RestLog> rests;
   bool isComplete;
 
+  /// Wall-clock elapsed time from session start to completion, in seconds.
+  /// 0 for sessions logged before this field existed.
+  int durationSeconds;
+
+  /// Optional personal note attached when sharing, editable any time after.
+  String? note;
+
   WorkoutSession({
     required this.id,
     required this.programId,
@@ -15,6 +22,8 @@ class WorkoutSession {
     this.sets = const [],
     this.rests = const [],
     this.isComplete = false,
+    this.durationSeconds = 0,
+    this.note,
   });
 
   // Average rest per exercise across all sets in this session

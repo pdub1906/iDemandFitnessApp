@@ -18,10 +18,14 @@ class _AddActivityDialogState extends State<AddActivityDialog> {
 
   static const _defaults = {
     ActivityType.walk: 30,
+    ActivityType.inclineWalk: 30,
     ActivityType.run: 25,
     ActivityType.jog: 25,
+    ActivityType.sprintIntervals: 20,
+    ActivityType.treadmill: 30,
     ActivityType.stairMaster: 20,
     ActivityType.cycling: 30,
+    ActivityType.elliptical: 30,
     ActivityType.swim: 30,
     ActivityType.rowing: 20,
     ActivityType.hiking: 45,
@@ -40,10 +44,14 @@ class _AddActivityDialogState extends State<AddActivityDialog> {
 
   static const _cardioTypes = [
     ActivityType.walk,
+    ActivityType.inclineWalk,
     ActivityType.run,
     ActivityType.jog,
+    ActivityType.sprintIntervals,
+    ActivityType.treadmill,
     ActivityType.stairMaster,
     ActivityType.cycling,
+    ActivityType.elliptical,
     ActivityType.swim,
     ActivityType.rowing,
     ActivityType.hiking,

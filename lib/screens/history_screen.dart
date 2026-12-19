@@ -7,6 +7,7 @@ import '../services/database_service.dart';
 import '../theme/app_colors.dart';
 import '../data/exercise_library.dart';
 import '../data/sample_programs.dart';
+import 'share_workout_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -491,9 +492,27 @@ class _SessionCard extends StatelessWidget {
           _formatDate(session.date),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        trailing: Text(
-          '${session.sets.length} sets',
-          style: Theme.of(context).textTheme.bodyMedium,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${session.sets.length} sets',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            IconButton(
+              icon: const Icon(Icons.share_outlined, size: 20),
+              tooltip: 'Share workout',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ShareWorkoutScreen(
+                    session: session,
+                    workoutTitle: _dayName(),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         children: byExercise.entries.map((entry) {
           final exerciseName = exerciseLibrary

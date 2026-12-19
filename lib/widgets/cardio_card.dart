@@ -13,10 +13,14 @@ import '../utils/minutes_input.dart';
 // recovery — [_cardioCount] marks the boundary.
 const _kinds = [
   ('Walk', 'cardio', 30),
+  ('Incline Walk', 'cardio', 30),
   ('Run', 'cardio', 25),
   ('Jog', 'cardio', 25),
+  ('Sprint Intervals', 'cardio', 20),
+  ('Treadmill', 'cardio', 30),
   ('StairMaster', 'cardio', 20),
   ('Cycling', 'cardio', 30),
+  ('Elliptical', 'cardio', 30),
   ('Swimming', 'cardio', 30),
   ('Rowing', 'cardio', 20),
   ('Hiking', 'cardio', 45),
@@ -32,7 +36,7 @@ const _kinds = [
   ('Yoga', 'sauna', 25),
   ('Other', 'sauna', 20),
 ];
-const _cardioCount = 10; // includes Barry's and the "Other" cardio entry
+const _cardioCount = 14; // includes Barry's and the "Other" cardio entry
 
 /// Persisted set of activity names the user has starred for one-tap
 /// quick-logging, e.g. {"Run", "Sauna"}.
@@ -291,8 +295,8 @@ class _LogDialog extends StatefulWidget {
 class _LogDialogState extends State<_LogDialog> {
   // Indices of the two "Other" entries in the module-level [_kinds] list,
   // where the user types in their own activity name (tennis, padel, etc).
-  static const _otherCardioIndex = 9;
-  static const _otherRecoveryIndex = 18;
+  static const _otherCardioIndex = 13;
+  static const _otherRecoveryIndex = 22;
 
   int _selected = 0;
   String? _error;

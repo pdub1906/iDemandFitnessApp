@@ -176,10 +176,14 @@ const cnsPrepUpperStep = StretchStep(
 /// [otherRecovery] take a free-text [PlannedActivity.customLabel].
 enum ActivityType {
   walk,
+  inclineWalk,
   run,
   jog,
+  sprintIntervals,
+  treadmill,
   stairMaster,
   cycling,
+  elliptical,
   swim,
   rowing,
   hiking,
@@ -201,8 +205,11 @@ class PlannedActivity {
   final ActivityType type;
   final int minutes;
 
-  /// User-entered name, used only when [type] is [ActivityType.otherCardio]
-  /// or [ActivityType.otherRecovery].
+  /// Optional display name override — e.g. distinguishing "Hip Mobility"
+  /// from "Thoracic Mobility" when both use [ActivityType.mobility].
+  /// Required (via the add-activity UI) when [type] is
+  /// [ActivityType.otherCardio] or [ActivityType.otherRecovery], since
+  /// those have no meaningful default label of their own.
   final String? customLabel;
 
   const PlannedActivity({
@@ -213,23 +220,28 @@ class PlannedActivity {
   });
 
   String get label {
-    if ((type == ActivityType.otherCardio ||
-            type == ActivityType.otherRecovery) &&
-        customLabel != null &&
-        customLabel!.trim().isNotEmpty) {
+    if (customLabel != null && customLabel!.trim().isNotEmpty) {
       return customLabel!.trim();
     }
     switch (type) {
       case ActivityType.walk:
         return 'Walk';
+      case ActivityType.inclineWalk:
+        return 'Incline Walk';
       case ActivityType.run:
         return 'Run';
       case ActivityType.jog:
         return 'Jog';
+      case ActivityType.sprintIntervals:
+        return 'Sprint Intervals';
+      case ActivityType.treadmill:
+        return 'Treadmill';
       case ActivityType.stairMaster:
         return 'StairMaster';
       case ActivityType.cycling:
         return 'Cycling';
+      case ActivityType.elliptical:
+        return 'Elliptical';
       case ActivityType.swim:
         return 'Swimming';
       case ActivityType.rowing:
