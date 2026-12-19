@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_profile.dart';
+import '../services/database_service.dart';
 
-/// Holds the user's profile and persists it across launches.
+/// Holds the user's profile and persists it across launches via
+/// [DatabaseService], so all persistence goes through one audited gateway
+/// instead of this provider managing its own SharedPreferences calls.
 class ProfileProvider extends ChangeNotifier {
   static const _kName = 'profile_name';
+  static const _kGender = 'profile_gender';
   static const _kAge = 'profile_age';
   static const _kHeight = 'profile_height_in';
   static const _kWeight = 'profile_weight_lbs';
@@ -20,6 +23,8 @@ class ProfileProvider extends ChangeNotifier {
   static const _kPreferredMinMinutes = 'profile_preferred_min_minutes';
   static const _kPreferredMaxMinutes = 'profile_preferred_max_minutes';
   static const _kPreferredDaysPerWeek = 'profile_preferred_days_per_week';
+  static const _kInjuryAreas = 'profile_injury_areas';
+  static const _kInjuryNotes = 'profile_injury_notes';
 
   UserProfile _profile = const UserProfile();
   UserProfile get profile => _profile;
@@ -32,34 +37,47 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final db = DatabaseService.instance;
+    final goalName = await db.kvGetString(_kGoal);
+    final trainingForName = await db.kvGetString(_kTrainingFor);
+    final experienceName = await db.kvGetString(_kExperience);
+    final equipmentName = await db.kvGetString(_kEquipment);
+    final targetDateRaw = await db.kvGetString(_kTargetDate);
+    final genderName = await db.kvGetString(_kGender);
     _profile = UserProfile(
-      name: prefs.getString(_kName) ?? '',
-      age: prefs.getInt(_kAge),
-      heightInches: prefs.getDouble(_kHeight),
-      weightLbs: prefs.getDouble(_kWeight),
-      goal: UserGoal.values.firstWhere(
-          (g) => g.name == prefs.getString(_kGoal),
+      name: await db.kvGetString(_kName) ?? '',
+      gender: Gender.values.firstWhere((g) => g.name == genderName,
+          orElse: () => Gender.male),
+      age: await db.kvGetInt(_kAge),
+      heightInches: await db.kvGetDouble(_kHeight),
+      weightLbs: await db.kvGetDouble(_kWeight),
+      goal: UserGoal.values.firstWhere((g) => g.name == goalName,
           orElse: () => UserGoal.generalFitness),
       trainingFor: TrainingFor.values.firstWhere(
-          (t) => t.name == prefs.getString(_kTrainingFor),
+          (t) => t.name == trainingForName,
           orElse: () => TrainingFor.generalFitness),
       experienceLevel: ExperienceLevel.values.firstWhere(
-          (e) => e.name == prefs.getString(_kExperience),
+          (e) => e.name == experienceName,
           orElse: () => ExperienceLevel.beginner),
       equipment: EquipmentAvailable.values.firstWhere(
-          (e) => e.name == prefs.getString(_kEquipment),
+          (e) => e.name == equipmentName,
           orElse: () => EquipmentAvailable.fullGym),
-      customGoalName: prefs.getString(_kCustomGoalName),
-      customEquipmentName: prefs.getString(_kCustomEquipmentName),
-      targetDate: prefs.containsKey(_kTargetDate)
-          ? DateTime.tryParse(prefs.getString(_kTargetDate) ?? '')
-          : null,
-      reasonForTraining: prefs.getString(_kReasonForTraining),
-      targetWeightLbs: prefs.getDouble(_kTargetWeight),
-      preferredMinMinutes: prefs.getInt(_kPreferredMinMinutes),
-      preferredMaxMinutes: prefs.getInt(_kPreferredMaxMinutes),
-      preferredDaysPerWeek: prefs.getInt(_kPreferredDaysPerWeek),
+      customGoalName: await db.kvGetString(_kCustomGoalName),
+      customEquipmentName: await db.kvGetString(_kCustomEquipmentName),
+      targetDate:
+          targetDateRaw != null ? DateTime.tryParse(targetDateRaw) : null,
+      reasonForTraining: await db.kvGetString(_kReasonForTraining),
+      targetWeightLbs: await db.kvGetDouble(_kTargetWeight),
+      preferredMinMinutes: await db.kvGetInt(_kPreferredMinMinutes),
+      preferredMaxMinutes: await db.kvGetInt(_kPreferredMaxMinutes),
+      preferredDaysPerWeek: await db.kvGetInt(_kPreferredDaysPerWeek),
+      injuryAreas: (await db.kvGetString(_kInjuryAreas) ?? '')
+          .split(',')
+          .where((s) => s.isNotEmpty)
+          .map((s) => InjuryArea.values.firstWhere((a) => a.name == s,
+              orElse: () => InjuryArea.other))
+          .toList(),
+      injuryNotes: await db.kvGetString(_kInjuryNotes),
     );
     _loaded = true;
     notifyListeners();
@@ -68,54 +86,26 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> save(UserProfile profile) async {
     _profile = profile;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kName, profile.name);
-    if (profile.age != null) {
-      await prefs.setInt(_kAge, profile.age!);
-    } else {
-      await prefs.remove(_kAge);
-    }
-    if (profile.heightInches != null) {
-      await prefs.setDouble(_kHeight, profile.heightInches!);
-    } else {
-      await prefs.remove(_kHeight);
-    }
-    if (profile.weightLbs != null) {
-      await prefs.setDouble(_kWeight, profile.weightLbs!);
-    } else {
-      await prefs.remove(_kWeight);
-    }
-    await prefs.setString(_kGoal, profile.goal.name);
-    await prefs.setString(_kTrainingFor, profile.trainingFor.name);
-    await prefs.setString(_kExperience, profile.experienceLevel.name);
-    await prefs.setString(_kEquipment, profile.equipment.name);
-    await prefs.setString(_kCustomGoalName, profile.customGoalName ?? '');
-    await prefs.setString(_kCustomEquipmentName, profile.customEquipmentName ?? '');
-    if (profile.targetDate != null) {
-      await prefs.setString(_kTargetDate, profile.targetDate!.toIso8601String());
-    } else {
-      await prefs.remove(_kTargetDate);
-    }
-    await prefs.setString(_kReasonForTraining, profile.reasonForTraining ?? '');
-    if (profile.targetWeightLbs != null) {
-      await prefs.setDouble(_kTargetWeight, profile.targetWeightLbs!);
-    } else {
-      await prefs.remove(_kTargetWeight);
-    }
-    if (profile.preferredMinMinutes != null) {
-      await prefs.setInt(_kPreferredMinMinutes, profile.preferredMinMinutes!);
-    } else {
-      await prefs.remove(_kPreferredMinMinutes);
-    }
-    if (profile.preferredMaxMinutes != null) {
-      await prefs.setInt(_kPreferredMaxMinutes, profile.preferredMaxMinutes!);
-    } else {
-      await prefs.remove(_kPreferredMaxMinutes);
-    }
-    if (profile.preferredDaysPerWeek != null) {
-      await prefs.setInt(_kPreferredDaysPerWeek, profile.preferredDaysPerWeek!);
-    } else {
-      await prefs.remove(_kPreferredDaysPerWeek);
-    }
+    final db = DatabaseService.instance;
+    await db.kvSetString(_kName, profile.name);
+    await db.kvSetString(_kGender, profile.gender.name);
+    await db.kvSetInt(_kAge, profile.age);
+    await db.kvSetDouble(_kHeight, profile.heightInches);
+    await db.kvSetDouble(_kWeight, profile.weightLbs);
+    await db.kvSetString(_kGoal, profile.goal.name);
+    await db.kvSetString(_kTrainingFor, profile.trainingFor.name);
+    await db.kvSetString(_kExperience, profile.experienceLevel.name);
+    await db.kvSetString(_kEquipment, profile.equipment.name);
+    await db.kvSetString(_kCustomGoalName, profile.customGoalName);
+    await db.kvSetString(_kCustomEquipmentName, profile.customEquipmentName);
+    await db.kvSetString(_kTargetDate, profile.targetDate?.toIso8601String());
+    await db.kvSetString(_kReasonForTraining, profile.reasonForTraining);
+    await db.kvSetDouble(_kTargetWeight, profile.targetWeightLbs);
+    await db.kvSetInt(_kPreferredMinMinutes, profile.preferredMinMinutes);
+    await db.kvSetInt(_kPreferredMaxMinutes, profile.preferredMaxMinutes);
+    await db.kvSetInt(_kPreferredDaysPerWeek, profile.preferredDaysPerWeek);
+    await db.kvSetString(
+        _kInjuryAreas, profile.injuryAreas.map((a) => a.name).join(','));
+    await db.kvSetString(_kInjuryNotes, profile.injuryNotes);
   }
 }

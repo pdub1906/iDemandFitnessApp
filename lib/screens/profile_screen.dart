@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/user_profile.dart';
 import '../providers/daily_tracker_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/workout_provider.dart';
 import '../theme/app_colors.dart';
+import 'account_screen.dart';
+import 'connected_apps_screen.dart';
 
 /// Profile setup: name, age, height, weight, goal, training-for,
 /// experience level, and available equipment. Persists via [ProfileProvider].
@@ -35,7 +38,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late TextEditingController _customGoalCtrl;
   late TextEditingController _customEquipmentCtrl;
   late TextEditingController _reasonCtrl;
+  late TextEditingController _injuryNotesCtrl;
 
+  late Gender _gender;
   late UserGoal _goal;
   late TrainingFor _trainingFor;
   late ExperienceLevel _experience;
@@ -45,6 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int? _preferredMinMinutes;
   int? _preferredMaxMinutes;
   int? _preferredDaysPerWeek;
+  late Set<InjuryArea> _injuryAreas;
 
   bool _initialized = false;
 
@@ -86,7 +92,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _customGoalCtrl = TextEditingController(text: p.customGoalName ?? '');
     _customEquipmentCtrl = TextEditingController(text: p.customEquipmentName ?? '');
     _reasonCtrl = TextEditingController(text: p.reasonForTraining ?? '');
+    _injuryNotesCtrl = TextEditingController(text: p.injuryNotes ?? '');
     _targetDate = p.targetDate;
+    _gender = p.gender;
     _goal = p.goal;
     _trainingFor = p.trainingFor;
     _experience = p.experienceLevel;
@@ -94,6 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _preferredMinMinutes = p.preferredMinMinutes;
     _preferredMaxMinutes = p.preferredMaxMinutes;
     _preferredDaysPerWeek = p.preferredDaysPerWeek;
+    _injuryAreas = p.injuryAreas.toSet();
   }
 
   @override
@@ -109,6 +118,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _customGoalCtrl.dispose();
     _customEquipmentCtrl.dispose();
     _reasonCtrl.dispose();
+    _injuryNotesCtrl.dispose();
     super.dispose();
   }
 
@@ -176,6 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : (unit == WeightUnit.kg ? targetWeightInput * 2.20462 : targetWeightInput);
     final profile = UserProfile(
       name: '${_firstNameCtrl.text.trim()} ${_lastNameCtrl.text.trim()}'.trim(),
+      gender: _gender,
       age: int.tryParse(_ageCtrl.text),
       heightInches: _heightInches,
       weightLbs: weightLbs,
@@ -191,6 +202,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       preferredMinMinutes: _preferredMinMinutes,
       preferredMaxMinutes: _preferredMaxMinutes,
       preferredDaysPerWeek: _preferredDaysPerWeek,
+      injuryAreas: _injuryAreas.toList(),
+      injuryNotes: _injuryNotesCtrl.text.trim().isEmpty ? null : _injuryNotesCtrl.text.trim(),
     );
     await context.read<ProfileProvider>().save(profile);
     if (!mounted) return;
@@ -221,10 +234,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Profile', style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: 4),
-          Text('Tell us about yourself so workouts fit you.',
-              style: Theme.of(context).textTheme.bodyMedium),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Profile', style: Theme.of(context).textTheme.displaySmall),
+                    const SizedBox(height: 4),
+                    Text('Tell us about yourself so workouts fit you.',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ConnectedAppsScreen()),
+                ),
+                icon: Icon(Icons.watch_outlined, color: c.muted, size: 26),
+                tooltip: 'Connected Apps',
+              ),
+              IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AccountScreen()),
+                ),
+                icon: Icon(Icons.account_circle_outlined, color: c.muted, size: 26),
+                tooltip: 'Account & Sync',
+              ),
+            ],
+          ),
           const SizedBox(height: 24),
 
           Row(
@@ -400,6 +441,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 16),
 
           _Field(
+            label: 'Gender',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final g in Gender.values)
+                    ChoiceChip(
+                      label: Text(g.label),
+                      selected: _gender == g,
+                      selectedColor: c.accent,
+                      labelStyle: TextStyle(
+                        color: _gender == g ? c.onAccent : c.muted,
+                      ),
+                      onSelected: (_) => setState(() => _gender = g),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _Field(
             label: 'Experience Level',
             child: DropdownButtonFormField<ExperienceLevel>(
               initialValue: _experience,
@@ -429,6 +494,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             _Field(label: 'Custom Equipment Name', child: TextField(controller: _customEquipmentCtrl)),
           ],
+          const SizedBox(height: 16),
+
+          _Field(
+            label: 'Injuries / Limitations',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final area in InjuryArea.values)
+                    FilterChip(
+                      label: Text(area.label),
+                      selected: _injuryAreas.contains(area),
+                      selectedColor: c.accent,
+                      labelStyle: TextStyle(
+                        color: _injuryAreas.contains(area) ? c.onAccent : c.muted,
+                      ),
+                      onSelected: (selected) => setState(() {
+                        if (selected) {
+                          _injuryAreas.add(area);
+                        } else {
+                          _injuryAreas.remove(area);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Field(
+            label: 'Injury Notes (optional)',
+            child: TextField(
+              controller: _injuryNotesCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                hintText: 'e.g. avoid overhead pressing, bad left knee on lunges',
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
 
           _Field(
@@ -483,6 +589,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+
+          _Field(
+            label: 'Rest Timer Style',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Builder(builder: (context) {
+                final workoutProvider = context.watch<WorkoutProvider>();
+                final current = workoutProvider.restTimerPreference;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final pref in RestTimerPreference.values)
+                      ChoiceChip(
+                        label: Text(pref.label),
+                        selected: current == pref,
+                        selectedColor: c.accent,
+                        labelStyle: TextStyle(
+                          color: current == pref ? c.onAccent : c.muted,
+                        ),
+                        onSelected: (_) => workoutProvider.setRestTimerPreference(pref),
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
           const SizedBox(height: 28),
 
           SizedBox(
@@ -490,6 +624,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ElevatedButton(
               onPressed: () => _save(unit),
               child: const Text('Save Profile'),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: GestureDetector(
+              onTap: () => launchUrl(
+                Uri.https('www.idemandfitness.com', ''),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: Text('www.idemandfitness.com',
+                  style: TextStyle(
+                    color: c.accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  )),
             ),
           ),
           const SizedBox(height: 8),

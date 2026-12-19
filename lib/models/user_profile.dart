@@ -1,3 +1,16 @@
+enum Gender { male, female }
+
+extension GenderLabel on Gender {
+  String get label {
+    switch (this) {
+      case Gender.male:
+        return 'Male';
+      case Gender.female:
+        return 'Female';
+    }
+  }
+}
+
 enum UserGoal {
   buildMuscle,
   loseFat,
@@ -72,6 +85,36 @@ extension TrainingForLabel on TrainingFor {
   }
 }
 
+/// Common injury/limitation areas, used to steer exercise selection away
+/// from movements that load an affected joint/region. Deliberately coarse
+/// (not a medical taxonomy) — [UserProfile.injuryNotes] covers specifics.
+enum InjuryArea { knee, shoulder, lowerBack, wrist, ankle, hip, neck, elbow, other }
+
+extension InjuryAreaLabel on InjuryArea {
+  String get label {
+    switch (this) {
+      case InjuryArea.knee:
+        return 'Knee';
+      case InjuryArea.shoulder:
+        return 'Shoulder';
+      case InjuryArea.lowerBack:
+        return 'Lower Back';
+      case InjuryArea.wrist:
+        return 'Wrist';
+      case InjuryArea.ankle:
+        return 'Ankle';
+      case InjuryArea.hip:
+        return 'Hip';
+      case InjuryArea.neck:
+        return 'Neck';
+      case InjuryArea.elbow:
+        return 'Elbow';
+      case InjuryArea.other:
+        return 'Other';
+    }
+  }
+}
+
 enum ExperienceLevel { beginner, intermediate, advanced }
 
 extension ExperienceLevelLabel on ExperienceLevel {
@@ -112,6 +155,7 @@ extension EquipmentAvailableLabel on EquipmentAvailable {
 
 class UserProfile {
   final String name;
+  final Gender gender;
   final int? age;
   final double? heightInches;
   final double? weightLbs;
@@ -138,8 +182,14 @@ class UserProfile {
   final int? preferredMaxMinutes;
   final int? preferredDaysPerWeek;
 
+  /// Injury/limitation areas to steer exercise selection away from, plus
+  /// free-text detail for anything the coarse area tags don't capture.
+  final List<InjuryArea> injuryAreas;
+  final String? injuryNotes;
+
   const UserProfile({
     this.name = '',
+    this.gender = Gender.male,
     this.age,
     this.heightInches,
     this.weightLbs,
@@ -155,6 +205,8 @@ class UserProfile {
     this.preferredMinMinutes,
     this.preferredMaxMinutes,
     this.preferredDaysPerWeek,
+    this.injuryAreas = const [],
+    this.injuryNotes,
   });
 
   /// Suggested daily protein target in grams, or a flat 150g fallback if
@@ -181,6 +233,7 @@ class UserProfile {
 
   UserProfile copyWith({
     String? name,
+    Gender? gender,
     int? age,
     double? heightInches,
     double? weightLbs,
@@ -196,9 +249,12 @@ class UserProfile {
     int? preferredMinMinutes,
     int? preferredMaxMinutes,
     int? preferredDaysPerWeek,
+    List<InjuryArea>? injuryAreas,
+    String? injuryNotes,
   }) {
     return UserProfile(
       name: name ?? this.name,
+      gender: gender ?? this.gender,
       age: age ?? this.age,
       heightInches: heightInches ?? this.heightInches,
       weightLbs: weightLbs ?? this.weightLbs,
@@ -214,6 +270,8 @@ class UserProfile {
       preferredMinMinutes: preferredMinMinutes ?? this.preferredMinMinutes,
       preferredMaxMinutes: preferredMaxMinutes ?? this.preferredMaxMinutes,
       preferredDaysPerWeek: preferredDaysPerWeek ?? this.preferredDaysPerWeek,
+      injuryAreas: injuryAreas ?? this.injuryAreas,
+      injuryNotes: injuryNotes ?? this.injuryNotes,
     );
   }
 }
