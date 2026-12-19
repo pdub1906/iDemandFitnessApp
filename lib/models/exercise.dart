@@ -1,13 +1,28 @@
 import 'fitness_goal.dart';
+import 'movement_pattern.dart';
 
 export 'fitness_goal.dart';
+export 'movement_pattern.dart' show MovementPattern;
 
 class Exercise {
   final String id;
   final String name;
   final List<MuscleGroup> primaryMuscles;
   final List<MuscleGroup> secondaryMuscles;
+
+  /// Muscles that brace/stabilize the movement without being a prime mover
+  /// or a clear secondary mover — e.g. core anti-rotation during a
+  /// single-arm row, or glute medius/ankle stabilization during a
+  /// single-leg squat. Shown as a third, lighter tier on the muscle
+  /// diagram. Most exercises have none (machine-supported or seated work
+  /// needs no separate stabilization).
+  final List<MuscleGroup> stabilizerMuscles;
   final Equipment equipment;
+
+  /// If set, the exercise detail screen shows an animated iDemandFitness
+  /// character performing this movement pattern instead of just video
+  /// links. Pilot batch only — most exercises don't have one yet.
+  final MovementPattern? movementPattern;
 
   /// Full-length demo video (e.g. a YouTube link).
   final String? videoUrl;
@@ -20,6 +35,14 @@ class Exercise {
   final String? sideViewUrl;
 
   final String? instructions;
+
+  /// Display-only exercise taxonomy for the Details panel (e.g. "Isolation"
+  /// / "Compound", "Strength" / "Power", "Push" / "Pull" / "Static"). Not
+  /// used for any filtering logic — optional, most exercises don't set
+  /// these yet.
+  final String? movementType;
+  final String? mechanic;
+  final String? force;
 
   /// Explicit difficulty override. Most exercises don't set this — see
   /// [difficulty], which falls back to a sensible default based on
@@ -38,6 +61,7 @@ class Exercise {
     required this.name,
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
+    this.stabilizerMuscles = const [],
     this.equipment = Equipment.band,
     this.videoUrl,
     this.animationUrl,
@@ -46,6 +70,10 @@ class Exercise {
     this.instructions,
     this.difficultyOverride,
     this.goals = const [FitnessGoal.generalFitness, FitnessGoal.muscleGain],
+    this.movementPattern,
+    this.movementType,
+    this.mechanic,
+    this.force,
   });
 
   Difficulty get difficulty => difficultyOverride ?? _defaultDifficulty(equipment);
@@ -99,6 +127,113 @@ enum MuscleGroup {
   hamstrings,
   glutes,
   calves,
+  // Finer-grained groups, layered on top of the broad ones above so
+  // existing data/logic keeps working — an exercise can be tagged with
+  // just "shoulders" or with the specific "frontDelts" it targets.
+  abs,
+  adductors,
+  ankles,
+  arms,
+  feet,
+  frontDelts,
+  gluteMedius,
+  hipAbductors,
+  hipFlexors,
+  hips,
+  lats,
+  lowerBack,
+  lowerChest,
+  midBack,
+  neck,
+  obliques,
+  rearDelts,
+  sideDelts,
+  spine,
+  tibialis,
+  traps,
+  upperBack,
+  upperChest,
+  upperTraps,
+  wrists,
+}
+
+extension MuscleGroupLabel on MuscleGroup {
+  String get label {
+    switch (this) {
+      case MuscleGroup.chest:
+        return 'Chest';
+      case MuscleGroup.back:
+        return 'Back';
+      case MuscleGroup.shoulders:
+        return 'Shoulders';
+      case MuscleGroup.biceps:
+        return 'Biceps';
+      case MuscleGroup.triceps:
+        return 'Triceps';
+      case MuscleGroup.forearms:
+        return 'Forearms';
+      case MuscleGroup.core:
+        return 'Core';
+      case MuscleGroup.quads:
+        return 'Quads';
+      case MuscleGroup.hamstrings:
+        return 'Hamstrings';
+      case MuscleGroup.glutes:
+        return 'Glutes';
+      case MuscleGroup.calves:
+        return 'Calves';
+      case MuscleGroup.abs:
+        return 'Abs';
+      case MuscleGroup.adductors:
+        return 'Adductors';
+      case MuscleGroup.ankles:
+        return 'Ankles';
+      case MuscleGroup.arms:
+        return 'Arms';
+      case MuscleGroup.feet:
+        return 'Feet';
+      case MuscleGroup.frontDelts:
+        return 'Front Delts';
+      case MuscleGroup.gluteMedius:
+        return 'Glute Medius';
+      case MuscleGroup.hipAbductors:
+        return 'Hip Abductors';
+      case MuscleGroup.hipFlexors:
+        return 'Hip Flexors';
+      case MuscleGroup.hips:
+        return 'Hips';
+      case MuscleGroup.lats:
+        return 'Lats';
+      case MuscleGroup.lowerBack:
+        return 'Lower Back';
+      case MuscleGroup.lowerChest:
+        return 'Lower Chest';
+      case MuscleGroup.midBack:
+        return 'Mid Back';
+      case MuscleGroup.neck:
+        return 'Neck';
+      case MuscleGroup.obliques:
+        return 'Obliques';
+      case MuscleGroup.rearDelts:
+        return 'Rear Delts';
+      case MuscleGroup.sideDelts:
+        return 'Side Delts';
+      case MuscleGroup.spine:
+        return 'Spine';
+      case MuscleGroup.tibialis:
+        return 'Tibialis';
+      case MuscleGroup.traps:
+        return 'Traps';
+      case MuscleGroup.upperBack:
+        return 'Upper Back';
+      case MuscleGroup.upperChest:
+        return 'Upper Chest';
+      case MuscleGroup.upperTraps:
+        return 'Upper Traps';
+      case MuscleGroup.wrists:
+        return 'Wrists';
+    }
+  }
 }
 
 /// What's needed to perform the exercise — lets the picker filter by what

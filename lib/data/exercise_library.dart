@@ -5,8 +5,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_chest_press',
     name: 'Resistance Band Chest Press',
+    videoUrl: 'https://www.youtube.com/watch?v=4B6O2dHDjBw',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     instructions:
         'Anchor the band behind you at chest height. Stand facing away and hold one end in each hand at chest level. '
         'Press both hands forward until your arms are fully extended. '
@@ -16,8 +17,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_chest_fly',
     name: 'Resistance Band Chest Fly',
+    videoUrl: 'https://www.youtube.com/watch?v=NzL2vHS6DbQ',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts],
     instructions:
         'Anchor the band behind you at shoulder height. Hold one end in each hand with arms wide and slightly bent. '
         'Bring both hands together in front of your chest in a hugging motion, squeezing the chest at the peak. '
@@ -26,8 +28,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_push_up',
     name: 'Band-Resisted Push-Up',
+    videoUrl: 'https://www.youtube.com/watch?v=8cTohcawjCM',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps, MuscleGroup.core],
     instructions:
         'Loop a band across your upper back and hold each end under your palms. '
         'Start in a high plank — hands just outside shoulder width, body in a straight line. '
@@ -37,8 +40,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_incline_press',
     name: 'Band Incline Chest Press',
-    primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=IImCCnc9nhU',
+    primaryMuscles: [MuscleGroup.upperChest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     instructions:
         'Anchor the band low behind you. Stand facing away and hold the ends at lower-chest height, angled upward. '
         'Press both hands up and forward at a 30–45° angle until arms are extended. '
@@ -49,8 +53,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_row',
     name: 'Resistance Band Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=ysAjxPSFC7M',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core, MuscleGroup.obliques],
     instructions:
         'Anchor the band at waist height in front of you. Hold one end in each hand and step back until you feel tension. '
         'Pull both hands to your lower ribs, driving elbows straight back and squeezing your shoulder blades together. '
@@ -59,8 +65,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_lat_pulldown',
     name: 'Band Lat Pulldown',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=o5bXFrdw5iI',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.midBack, MuscleGroup.rearDelts],
     instructions:
         'Anchor the band overhead (door anchor or pull-up bar). Kneel or sit and grip the band with both hands wider than shoulder width. '
         'Pull the band down to your upper chest, squeezing your lats. '
@@ -70,8 +77,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_pull_apart',
     name: 'Band Pull-Apart',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=WqdNDTTe-9g',
+    primaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.upperTraps],
     instructions:
         'Hold a resistance band in front of you with both hands at shoulder width, arms straight. '
         'Pull the band apart by moving both hands outward, squeezing your shoulder blades together at the end. '
@@ -80,8 +88,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_single_arm_row',
     name: 'Band Single-Arm Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=WCC6YtrrPVA',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps],
+    stabilizerMuscles: [MuscleGroup.core, MuscleGroup.obliques],
     instructions:
         'Anchor the band at waist height. Hold one end in one hand, step back and hinge slightly at the hips. '
         'Pull the band to your hip, driving your elbow straight back. '
@@ -92,8 +102,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_deadlift',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Resistance Band Deadlift',
-    primaryMuscles: [MuscleGroup.back, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    videoUrl: 'https://www.youtube.com/watch?v=DzgMIPH9_sw',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.lowerBack, MuscleGroup.quads, MuscleGroup.forearms, MuscleGroup.upperTraps],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Stand on the middle of the band with feet hip-width apart. Hold one end in each hand at your sides. '
         'Hinge at the hips, sending them back and keeping your chest up and back flat. '
@@ -103,8 +115,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'assisted_pull_up',
     name: 'Band-Assisted Pull-Up',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=B_VkNQS5YLs',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.midBack, MuscleGroup.rearDelts, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Loop a heavy pull-up band over the bar and place one knee or foot in the loop. '
         'Hang from the bar with hands wider than shoulder width. '
@@ -116,8 +130,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_shoulder_press',
     name: 'Band Shoulder Press',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.triceps],
+    videoUrl: 'https://www.youtube.com/watch?v=0rLjkQweIDg',
+    primaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.sideDelts],
+    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.upperTraps],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Stand on the band with feet shoulder-width apart. Hold the ends at shoulder height with palms facing forward. '
         'Press both hands overhead until arms are fully extended. '
@@ -127,8 +143,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_lateral_raise',
     name: 'Band Lateral Raise',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=gfEyrmxbCbw',
+    primaryMuscles: [MuscleGroup.sideDelts],
+    secondaryMuscles: [MuscleGroup.upperTraps],
     instructions:
         'Stand on the band and hold one end in each hand at your sides. '
         'Raise both arms out to the sides until they reach shoulder height, leading with your elbows. '
@@ -138,8 +155,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_front_raise',
     name: 'Band Front Raise',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=gKvsnHjpSbU',
+    primaryMuscles: [MuscleGroup.frontDelts],
+    secondaryMuscles: [MuscleGroup.upperChest],
     instructions:
         'Stand on the band and hold one end in each hand, palms facing down. '
         'Raise both arms straight in front of you to shoulder height. '
@@ -148,8 +166,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_face_pull',
     name: 'Band Face Pull',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.back],
+    videoUrl: 'https://www.youtube.com/watch?v=AlTGQrDOd98',
+    primaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.upperTraps, MuscleGroup.biceps],
     instructions:
         'Anchor the band at face height. Hold the end with both hands, arms extended. '
         'Pull the band toward your face, separating your hands as you pull. '
@@ -159,8 +178,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_rear_delt_fly',
     name: 'Band Rear Delt Fly',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.back],
+    videoUrl: 'https://www.youtube.com/watch?v=TVTP8Q1T3K8',
+    primaryMuscles: [MuscleGroup.rearDelts],
+    secondaryMuscles: [MuscleGroup.midBack, MuscleGroup.upperTraps],
     instructions:
         'Anchor the band in front of you at chest height. Cross your hands and hold each side. '
         'Hinge forward at the hips, then pull the band outward and back, squeezing your rear delts. '
@@ -171,6 +191,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_bicep_curl',
     name: 'Band Bicep Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=0Q5AxBF6f0M',
     primaryMuscles: [MuscleGroup.biceps],
     secondaryMuscles: [MuscleGroup.forearms],
     instructions:
@@ -182,6 +203,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_hammer_curl',
     name: 'Band Hammer Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=LZjpJ02uiyM',
     primaryMuscles: [MuscleGroup.biceps],
     secondaryMuscles: [MuscleGroup.forearms],
     instructions:
@@ -195,8 +217,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_tricep_pushdown',
     name: 'Band Tricep Pushdown',
+    videoUrl: 'https://www.youtube.com/watch?v=Y3CDzx-oj3k',
     primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.forearms],
     instructions:
         'Anchor the band overhead. Hold the end(s) with elbows tucked at your sides, arms bent at 90°. '
         'Push down until your arms are fully extended, squeezing the triceps hard. '
@@ -205,8 +228,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_overhead_tricep_extension',
     name: 'Band Overhead Tricep Extension',
+    videoUrl: 'https://www.youtube.com/watch?v=8GVCO0oklnI',
     primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.shoulders],
     instructions:
         'Anchor the band low behind you or stand on it. Hold the band behind your head with both hands, elbows pointed up. '
         'Extend your arms overhead until fully locked out, squeezing the triceps. '
@@ -215,8 +239,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_assisted_dip',
     name: 'Band-Assisted Dip',
-    primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [MuscleGroup.chest, MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=DYscIXB54ZM',
+    primaryMuscles: [MuscleGroup.triceps, MuscleGroup.lowerChest],
+    secondaryMuscles: [MuscleGroup.frontDelts],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Loop a heavy band over the parallel dip bars and place one knee or foot in the loop. '
         'Grip the bars and lower yourself until your upper arms are parallel to the floor. '
@@ -229,8 +255,9 @@ final exerciseLibrary = <Exercise>[
     id: 'plank',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Plank',
+    videoUrl: 'https://www.youtube.com/watch?v=1IJp0aPcXtg',
     primaryMuscles: [MuscleGroup.core],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.shoulders, MuscleGroup.glutes],
     equipment: Equipment.bodyweight,
     instructions:
         'Start in a forearm plank — elbows under shoulders, body in a straight line. '
@@ -242,8 +269,9 @@ final exerciseLibrary = <Exercise>[
     id: 'band_pallof_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Band Pallof Press',
+    videoUrl: 'https://www.youtube.com/watch?v=iBDXkpKDRy8',
     primaryMuscles: [MuscleGroup.core],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.shoulders, MuscleGroup.glutes],
     instructions:
         'Anchor the band at chest height beside you. Stand side-on to the anchor and hold the band with both hands at your chest. '
         'Press the band straight out in front of you, resisting rotation. Hold 1–2 seconds. '
@@ -253,8 +281,9 @@ final exerciseLibrary = <Exercise>[
     id: 'band_crunch',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Band Crunch',
-    primaryMuscles: [MuscleGroup.core],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=SJRcceBnr84',
+    primaryMuscles: [MuscleGroup.abs],
+    secondaryMuscles: [MuscleGroup.obliques],
     instructions:
         'Anchor the band overhead. Kneel or sit and hold the ends behind your head. '
         'Crunch forward, bringing your elbows toward your knees and contracting your abs. '
@@ -266,8 +295,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_squat',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Band Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=duP-UZsfOaQ',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
     secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    stabilizerMuscles: [MuscleGroup.obliques],
     instructions:
         'Stand on the band with feet shoulder-width apart. Hold the ends at shoulder height. '
         'Sit back and down, keeping your chest up and knees tracking over your toes. '
@@ -278,8 +309,10 @@ final exerciseLibrary = <Exercise>[
     id: 'booty_band_squat',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Booty Band Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=IfrmZliLqYs',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hipAbductors, MuscleGroup.hamstrings],
+    stabilizerMuscles: [MuscleGroup.core, MuscleGroup.obliques],
     instructions:
         'Place a booty band just above your knees. Stand with feet shoulder-width apart. '
         'Push your knees outward against the band as you squat down. '
@@ -290,8 +323,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_rdl',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Band Romanian Deadlift',
+    videoUrl: 'https://www.youtube.com/watch?v=NaKsZos0bIY',
     primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.back],
+    secondaryMuscles: [MuscleGroup.lowerBack, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Stand on the band with feet hip-width apart. Hold the ends at your hips. '
         'Hinge at the hips, pushing them back as the band travels down your legs. '
@@ -302,8 +337,9 @@ final exerciseLibrary = <Exercise>[
     id: 'booty_band_lateral_walk',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Booty Band Lateral Walk',
-    primaryMuscles: [MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.quads],
+    videoUrl: 'https://www.youtube.com/watch?v=y_bqFDQZSHQ',
+    primaryMuscles: [MuscleGroup.hipAbductors, MuscleGroup.gluteMedius],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.quads],
     instructions:
         'Place a booty band just above your knees. Sink into a quarter-squat. '
         'Step sideways, leading with one foot and following with the other, keeping tension on the band. '
@@ -314,8 +350,9 @@ final exerciseLibrary = <Exercise>[
     id: 'booty_band_clamshell',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Booty Band Clamshell',
-    primaryMuscles: [MuscleGroup.glutes],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=kO2Me7E83DQ',
+    primaryMuscles: [MuscleGroup.gluteMedius, MuscleGroup.hipAbductors],
+    secondaryMuscles: [MuscleGroup.glutes],
     instructions:
         'Place a booty band just above your knees. Lie on your side with hips and knees bent at 45°. '
         'Keep your feet together and open your top knee upward like a clamshell, rotating at the hip. '
@@ -326,6 +363,7 @@ final exerciseLibrary = <Exercise>[
     id: 'band_glute_bridge',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Band Glute Bridge',
+    videoUrl: 'https://www.youtube.com/watch?v=gOOo1nmydeA',
     primaryMuscles: [MuscleGroup.glutes],
     secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
     instructions:
@@ -338,8 +376,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_hip_thrust',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Band Hip Thrust',
+    videoUrl: 'https://www.youtube.com/watch?v=1hZv0N2szAE',
     primaryMuscles: [MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.quads],
+    stabilizerMuscles: [MuscleGroup.core],
     instructions:
         'Sit against a bench or chair, place a resistance band across your hips. '
         'Feet flat on the floor, knees bent at 90°. '
@@ -350,8 +390,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_lunge',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Band Lunge',
+    videoUrl: 'https://www.youtube.com/watch?v=fyMtTB2oYTs',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
     instructions:
         'Stand on the band with both feet. Hold the ends at shoulder height. '
         'Step one foot forward into a lunge, lowering your back knee toward the floor. '
@@ -362,8 +404,10 @@ final exerciseLibrary = <Exercise>[
     id: 'band_step_up',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Band Step-Up',
+    videoUrl: 'https://www.youtube.com/watch?v=HkmQYe7JzVs',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
     instructions:
         'Stand on the band and hold the ends at your sides. Face a step or box. '
         'Place one full foot on the step and drive through the front heel to step up. '
@@ -373,6 +417,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_calf_raise',
     name: 'Band Calf Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=3kNjhqBysrY',
     primaryMuscles: [MuscleGroup.calves],
     secondaryMuscles: [],
     instructions:
@@ -384,8 +429,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'band_leg_curl',
     name: 'Band Leg Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=-YGPKH3rxA4',
     primaryMuscles: [MuscleGroup.hamstrings],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.calves],
     instructions:
         'Anchor the band at ankle height in front of you. Loop the free end around one ankle and step back. '
         'Lie face down and curl your leg up against the band resistance, squeezing the hamstring at the top. '
@@ -398,8 +444,9 @@ final exerciseLibrary = <Exercise>[
     id: 'bench_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Bench Press',
+    videoUrl: 'https://www.youtube.com/watch?v=vcBig73ojpE',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     equipment: Equipment.barbell,
     instructions:
         'Lie flat on the bench with feet on the floor. Grip the bar just outside shoulder width. '
@@ -409,8 +456,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'db_flyes',
     name: 'DB Flies',
+    videoUrl: 'https://www.youtube.com/watch?v=iHa_7sMa8mU',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts],
     equipment: Equipment.dumbbell,
     instructions:
         'Lie on a flat bench holding dumbbells directly above your chest, palms facing each other. '
@@ -421,8 +469,9 @@ final exerciseLibrary = <Exercise>[
     id: 'incline_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Incline Press',
-    primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=sK4Rvug6ufo',
+    primaryMuscles: [MuscleGroup.upperChest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     equipment: Equipment.barbell,
     instructions:
         'Set the bench to a 30–45° incline. Grip the bar just outside shoulder width. '
@@ -433,8 +482,9 @@ final exerciseLibrary = <Exercise>[
     id: 'smith_bench_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Smith Machine Flat Bench Press',
+    videoUrl: 'https://www.youtube.com/watch?v=TxPLcd2deyY',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     equipment: Equipment.machine,
     instructions:
         'Lie flat on the bench with the bar lined up over your mid-chest. Grip just outside shoulder width. '
@@ -445,8 +495,9 @@ final exerciseLibrary = <Exercise>[
     id: 'smith_incline_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Smith Machine Incline Bench Press',
-    primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=yFQshytandQ',
+    primaryMuscles: [MuscleGroup.upperChest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
     equipment: Equipment.machine,
     instructions:
         'Set the bench to roughly a 30° incline under the Smith bar, lined up with your upper chest. '
@@ -456,8 +507,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'pec_deck_fly',
     name: 'Pec Deck Fly',
+    videoUrl: 'https://www.youtube.com/watch?v=10hg4LAa7UQ',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts],
     equipment: Equipment.machine,
     instructions:
         'Sit with your back flat against the pad, forearms or hands on the handles at chest height. '
@@ -469,8 +521,9 @@ final exerciseLibrary = <Exercise>[
     id: 'push_up',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Push Up',
+    videoUrl: 'https://www.youtube.com/watch?v=Zi6c09DRGxk',
     primaryMuscles: [MuscleGroup.chest],
-    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps, MuscleGroup.core],
     equipment: Equipment.bodyweight,
     instructions:
         'Start in a high plank with hands slightly wider than shoulder width. '
@@ -478,13 +531,66 @@ final exerciseLibrary = <Exercise>[
         'Lower your chest to just above the floor, then push back up. '
         'If needed, drop to your knees while keeping a straight back.',
   ),
+  const Exercise(
+    id: 'incline_db_press',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Incline Dumbbell Press',
+    videoUrl: 'https://www.youtube.com/watch?v=oZVCBM9f8Eo',
+    primaryMuscles: [MuscleGroup.upperChest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Set the bench to a 30–45° incline. Press the dumbbells up over your upper chest, palms forward. '
+        'Lower with control until your upper arms are just past parallel with the floor. '
+        'Press back up without locking out. Keep your shoulder blades pulled back throughout.',
+  ),
+  const Exercise(
+    id: 'flat_db_press',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Flat Dumbbell Press',
+    videoUrl: 'https://www.youtube.com/watch?v=kgr3lCKx6_M',
+    primaryMuscles: [MuscleGroup.chest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.triceps],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Lie flat on the bench holding a dumbbell in each hand at chest level, palms forward. '
+        'Press both dumbbells straight up until arms are extended, without letting them drift together. '
+        'Lower with control until your upper arms are roughly parallel with the floor, then press back up.',
+  ),
+  const Exercise(
+    id: 'cable_fly',
+    name: 'Cable Fly',
+    videoUrl: 'https://www.youtube.com/watch?v=JUDTGZh4rhg',
+    primaryMuscles: [MuscleGroup.chest],
+    secondaryMuscles: [MuscleGroup.frontDelts],
+    equipment: Equipment.cable,
+    instructions:
+        'Set both pulleys to chest height and grab a handle in each hand, stepping forward until arms are wide. '
+        'With a slight bend in your elbows, bring your hands together in front of your chest in an arcing motion. '
+        'Squeeze your chest at the peak, then return slowly with control. Keep a slight forward lean throughout.',
+  ),
+  const Exercise(
+    id: 'dip',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Dips',
+    videoUrl: 'https://www.youtube.com/watch?v=vi1-BOcj3cQ',
+    primaryMuscles: [MuscleGroup.lowerChest, MuscleGroup.triceps],
+    secondaryMuscles: [MuscleGroup.frontDelts],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Support yourself on parallel bars with arms locked out, leaning slightly forward to target the chest. '
+        'Lower yourself until your shoulders dip just below your elbows. '
+        'Press back up to full lockout. Keep your core braced and avoid flaring your elbows too wide.',
+  ),
 
   // ── Full Gym: Back ───────────────────────────────────────────────────────────
   const Exercise(
     id: 'lat_pulldown',
     name: 'Lat Pulldown',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=SALxEARiMkw',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.midBack, MuscleGroup.rearDelts],
     equipment: Equipment.cable,
     instructions:
         'Sit at the cable machine and grip the bar wider than shoulder width, palms facing away. '
@@ -496,8 +602,10 @@ final exerciseLibrary = <Exercise>[
     id: 'bent_over_row',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Bent Over Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=HW1tV_ilN68',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps, MuscleGroup.lowerBack],
+    stabilizerMuscles: [MuscleGroup.core, MuscleGroup.obliques],
     equipment: Equipment.barbell,
     instructions:
         'Stand with feet hip-width apart, hinge at the hips until your torso is nearly parallel to the floor. '
@@ -507,8 +615,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'seated_cable_row',
     name: 'Seated Cable Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=rnnZr62A94s',
+    primaryMuscles: [MuscleGroup.midBack, MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps],
     equipment: Equipment.cable,
     instructions:
         'Sit upright at the cable row machine with feet on the platform and knees slightly bent. '
@@ -520,8 +629,9 @@ final exerciseLibrary = <Exercise>[
     id: 'smith_row',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Smith Machine Bent-Over Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=tGGq2VZIW_M',
+    primaryMuscles: [MuscleGroup.midBack, MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps, MuscleGroup.lowerBack],
     equipment: Equipment.machine,
     instructions:
         'Stand over the Smith bar with feet hip-width apart and hinge at the hips until your torso is close to parallel. '
@@ -532,8 +642,10 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'db_single_arm_row',
     name: 'Dumbbell Single-Arm Row',
-    primaryMuscles: [MuscleGroup.back],
-    secondaryMuscles: [MuscleGroup.biceps],
+    videoUrl: 'https://www.youtube.com/watch?v=EqEOuGFyOgc',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps],
+    stabilizerMuscles: [MuscleGroup.core, MuscleGroup.obliques],
     equipment: Equipment.dumbbell,
     instructions:
         'Place one knee and the same-side hand on a bench, holding a dumbbell in the other hand. '
@@ -545,8 +657,10 @@ final exerciseLibrary = <Exercise>[
     id: 'deadlift',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Deadlift',
-    primaryMuscles: [MuscleGroup.back, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    videoUrl: 'https://www.youtube.com/watch?v=hCDzSR6bW10',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes, MuscleGroup.lowerBack],
+    secondaryMuscles: [MuscleGroup.quads, MuscleGroup.upperTraps, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
     equipment: Equipment.barbell,
     instructions:
         'Stand with feet hip-width apart, bar over mid-foot. Hinge down and grip the bar just outside your legs. '
@@ -554,15 +668,114 @@ final exerciseLibrary = <Exercise>[
         'Keep the bar close to your body the entire way. Lock out hips and knees at the top. '
         'Lower back down by hinging at the hips first, then bending the knees.',
   ),
+  const Exercise(
+    id: 'pull_up',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Pull-Ups',
+    videoUrl: 'https://www.youtube.com/watch?v=sIvJTfGxdFo',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.midBack, MuscleGroup.rearDelts],
+    stabilizerMuscles: [MuscleGroup.forearms, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    movementPattern: MovementPattern.pull,
+    movementType: 'Compound',
+    mechanic: 'Strength',
+    force: 'Pull',
+    instructions:
+        'Hang from the bar with an overhand grip, slightly wider than shoulder width. '
+        'Pull yourself up by driving your elbows down until your chin clears the bar. '
+        'Lower back down under control to a full hang. Avoid kipping or swinging.',
+  ),
+  const Exercise(
+    id: 'chin_up',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Chin-Ups',
+    videoUrl: 'https://www.youtube.com/watch?v=dYDJpuDiJGc',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.biceps],
+    secondaryMuscles: [MuscleGroup.midBack, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Hang from the bar with an underhand grip, hands shoulder-width apart. '
+        'Pull yourself up until your chin clears the bar, keeping your elbows close to your body. '
+        'Lower back down under control to a full hang. This grip biases the biceps more than a pull-up.',
+  ),
+  const Exercise(
+    id: 'close_grip_lat_pulldown',
+    name: 'Close-Grip Lat Pulldown',
+    videoUrl: 'https://www.youtube.com/watch?v=mUoo2l-p8Hw',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.midBack],
+    equipment: Equipment.cable,
+    instructions:
+        'Attach a close (V-grip or straight) handle to the lat pulldown. Sit with thighs secured under the pad. '
+        'Pull the handle down to your upper chest, driving your elbows down and back. '
+        'Squeeze your lats at the bottom, then return with control to a full stretch.',
+  ),
+  const Exercise(
+    id: 'single_arm_lat_pulldown',
+    name: 'Single-Arm Lat Pulldown',
+    videoUrl: 'https://www.youtube.com/watch?v=GJwgug4jytc',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.rearDelts],
+    equipment: Equipment.cable,
+    instructions:
+        'Attach a single handle to the lat pulldown. Sit sideways or facing the machine, gripping with one hand overhead. '
+        'Pull the handle down toward your hip, driving the elbow down and back and squeezing your lat. '
+        'Return with control to a full stretch. Complete all reps on one side before switching.',
+  ),
+  const Exercise(
+    id: 'straight_arm_pulldown',
+    name: 'Straight-Arm Pulldown',
+    videoUrl: 'https://www.youtube.com/watch?v=WJXtu9F9K0g',
+    primaryMuscles: [MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.core],
+    equipment: Equipment.cable,
+    instructions:
+        'Stand facing a high cable with a straight or rope attachment, arms extended overhead with a slight bend. '
+        'Keeping your arms straight, pull the bar down in an arc until it reaches your thighs. '
+        'Squeeze your lats at the bottom, then let it return with control to the start.',
+  ),
+  const Exercise(
+    id: 'chest_supported_row',
+    name: 'Chest-Supported Row',
+    videoUrl: 'https://www.youtube.com/watch?v=_b6ch2nIchk',
+    primaryMuscles: [MuscleGroup.midBack, MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps],
+    equipment: Equipment.machine,
+    instructions:
+        'Lie chest-down on the pad, gripping the handles with arms extended. '
+        'Pull both handles back, driving your elbows past your torso and squeezing your shoulder blades together. '
+        'Return with control to a full stretch. The chest support removes momentum from the lower back.',
+  ),
+  const Exercise(
+    id: 't_bar_row',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'T-Bar Row',
+    videoUrl: 'https://www.youtube.com/watch?v=5foJiIVhs8Q',
+    primaryMuscles: [MuscleGroup.midBack, MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.biceps, MuscleGroup.upperTraps],
+    equipment: Equipment.machine,
+    instructions:
+        'Straddle the T-bar with a hip hinge, chest up and back flat. Grip the handles with arms extended. '
+        'Pull the weight up to your torso, driving your elbows back and squeezing your shoulder blades together. '
+        'Lower with control to a full stretch without rounding your back.',
+  ),
 
   // ── Full Gym: Shoulders ──────────────────────────────────────────────────────
   const Exercise(
     id: 'overhead_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Overhead Press',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.triceps],
+    videoUrl: 'https://www.youtube.com/watch?v=_RlRDWO2jfg',
+    primaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.sideDelts],
+    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.upperTraps],
+    stabilizerMuscles: [MuscleGroup.core],
     equipment: Equipment.barbell,
+    movementPattern: MovementPattern.press,
+    movementType: 'Compound',
+    mechanic: 'Strength',
+    force: 'Push',
     instructions:
         'Stand with feet shoulder-width apart, bar resting on your upper chest, grip just outside shoulder width. '
         'Press the bar directly overhead, moving your head back slightly to clear your chin. '
@@ -572,8 +785,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'lateral_raise',
     name: 'Lateral Raise',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=21lYP86dHW4',
+    primaryMuscles: [MuscleGroup.sideDelts],
+    secondaryMuscles: [MuscleGroup.upperTraps],
     equipment: Equipment.dumbbell,
     instructions:
         'Stand holding dumbbells at your sides, slight bend in your elbows. '
@@ -584,7 +798,8 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'seated_db_press',
     name: 'Dumbbell Overhead Press (Seated)',
-    primaryMuscles: [MuscleGroup.shoulders],
+    videoUrl: 'https://www.youtube.com/watch?v=C0We_bEyxlM',
+    primaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.sideDelts],
     secondaryMuscles: [MuscleGroup.triceps],
     equipment: Equipment.dumbbell,
     instructions:
@@ -596,8 +811,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'rear_delt_fly',
     name: 'DB Rear Delt Fly',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.back],
+    videoUrl: 'https://www.youtube.com/watch?v=buuYPLVXsJg',
+    primaryMuscles: [MuscleGroup.rearDelts],
+    secondaryMuscles: [MuscleGroup.midBack, MuscleGroup.upperTraps],
     equipment: Equipment.dumbbell,
     instructions:
         'Hinge forward at the hips with light dumbbells hanging below your chest, slight bend in the elbows. '
@@ -608,8 +824,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'face_pull',
     name: 'Face Pull',
-    primaryMuscles: [MuscleGroup.shoulders],
-    secondaryMuscles: [MuscleGroup.back],
+    videoUrl: 'https://www.youtube.com/watch?v=UMGpxwhsy_k',
+    primaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.upperTraps, MuscleGroup.biceps],
     equipment: Equipment.cable,
     instructions:
         'Set a cable at face height with a rope attachment. Stand back and grip the rope with both hands. '
@@ -617,11 +834,38 @@ final exerciseLibrary = <Exercise>[
         'Elbows should flare out and finish higher than your hands. '
         'Squeeze at the end of the movement, then return slowly.',
   ),
+  const Exercise(
+    id: 'arnold_press',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Arnold Press',
+    videoUrl: 'https://www.youtube.com/watch?v=ris9tKqMwgU',
+    primaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.sideDelts],
+    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.upperChest],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Sit holding dumbbells in front of your shoulders, palms facing you. '
+        'Press up while rotating your palms to face forward, finishing with arms extended overhead. '
+        'Reverse the rotation as you lower back to the start. The rotation adds extra work through the whole shoulder.',
+  ),
+  const Exercise(
+    id: 'reverse_pec_deck',
+    name: 'Reverse Pec Deck',
+    videoUrl: 'https://www.youtube.com/watch?v=dC7jhEk-29A',
+    primaryMuscles: [MuscleGroup.rearDelts],
+    secondaryMuscles: [MuscleGroup.midBack, MuscleGroup.upperTraps],
+    equipment: Equipment.machine,
+    instructions:
+        'Sit facing the pad with your chest against it, gripping the handles in front of you. '
+        'Pull your arms out and back in a wide arc, squeezing your rear delts and shoulder blades together. '
+        'Return with control to the start. Keep a slight bend in the elbows throughout.',
+  ),
 
   // ── Full Gym: Arms ───────────────────────────────────────────────────────────
   const Exercise(
     id: 'barbell_curl',
     name: 'Barbell Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=KS-1_r9K4XA',
     primaryMuscles: [MuscleGroup.biceps],
     secondaryMuscles: [MuscleGroup.forearms],
     equipment: Equipment.barbell,
@@ -634,9 +878,14 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'db_curl',
     name: 'Dumbbell Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=KS-1_r9K4XA',
     primaryMuscles: [MuscleGroup.biceps],
     secondaryMuscles: [MuscleGroup.forearms],
     equipment: Equipment.dumbbell,
+    movementPattern: MovementPattern.curl,
+    movementType: 'Isolation',
+    mechanic: 'Strength',
+    force: 'Pull',
     instructions:
         'Stand holding dumbbells at your sides with an underhand grip. '
         'Keeping your elbows pinned to your sides, curl the dumbbells up toward your shoulders. '
@@ -646,6 +895,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'hammer_curl',
     name: 'Hammer Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=j19PaQSE_Nc',
     primaryMuscles: [MuscleGroup.biceps],
     secondaryMuscles: [MuscleGroup.forearms],
     equipment: Equipment.dumbbell,
@@ -658,8 +908,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'tricep_pushdown',
     name: 'Tricep Pushdown',
+    videoUrl: 'https://www.youtube.com/watch?v=fIXvhr5URd4',
     primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.forearms],
     equipment: Equipment.cable,
     instructions:
         'Stand at a cable machine with a bar or rope attachment set at head height. '
@@ -670,8 +921,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'db_overhead_tricep_extension',
     name: 'Dumbbell Overhead Tricep Extension',
+    videoUrl: 'https://www.youtube.com/watch?v=O7e8j8K3cJo',
     primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.shoulders],
     equipment: Equipment.dumbbell,
     instructions:
         'Sit or stand holding one dumbbell with both hands overhead, arms extended. '
@@ -682,8 +934,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'skull_crusher',
     name: 'Skull Crusher',
+    videoUrl: 'https://www.youtube.com/watch?v=gXbSA9EKUtA',
     primaryMuscles: [MuscleGroup.triceps],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.forearms],
     equipment: Equipment.barbell,
     instructions:
         'Lie on a bench holding an EZ-bar or dumbbells directly above your chest, arms extended. '
@@ -691,15 +944,58 @@ final exerciseLibrary = <Exercise>[
         'Stop just before the weight reaches your head, then extend back up. '
         'Keep your upper arms perpendicular to the floor throughout.',
   ),
+  const Exercise(
+    id: 'ez_bar_curl',
+    name: 'EZ-Bar Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=d2r5TCqnR4Y',
+    primaryMuscles: [MuscleGroup.biceps],
+    secondaryMuscles: [MuscleGroup.forearms],
+    equipment: Equipment.barbell,
+    instructions:
+        'Grip the EZ-bar on the angled sections, hands roughly shoulder-width apart. '
+        'Curl the bar up while keeping your elbows pinned to your sides. '
+        'Squeeze at the top, then lower with control to a full stretch. The angled grip is easier on the wrists than a straight bar.',
+  ),
+  const Exercise(
+    id: 'incline_curl',
+    name: 'Incline Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=DCe8f6vMe9A',
+    primaryMuscles: [MuscleGroup.biceps],
+    secondaryMuscles: [MuscleGroup.forearms],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Sit back on an incline bench with a dumbbell in each hand, arms hanging straight down. '
+        'Curl both dumbbells up without letting your elbows drift forward. '
+        'Squeeze at the top, then lower with control to a full stretch. The incline keeps constant tension on the biceps.',
+  ),
+  const Exercise(
+    id: 'close_grip_bench_press',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Close-Grip Bench Press',
+    videoUrl: 'https://www.youtube.com/watch?v=g4VkufehmUU',
+    primaryMuscles: [MuscleGroup.triceps],
+    secondaryMuscles: [MuscleGroup.chest, MuscleGroup.frontDelts],
+    equipment: Equipment.barbell,
+    instructions:
+        'Lie flat on the bench and grip the bar just inside shoulder width. '
+        'Lower the bar to your lower chest, keeping your elbows tucked close to your body. '
+        'Press back up by driving through your triceps until arms are extended.',
+  ),
 
   // ── Full Gym: Legs ───────────────────────────────────────────────────────────
   const Exercise(
     id: 'squat',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=nEQQle9-0NA',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.obliques],
     equipment: Equipment.barbell,
+    movementPattern: MovementPattern.squat,
+    movementType: 'Compound',
+    mechanic: 'Strength',
+    force: 'Push',
     instructions:
         'Stand with feet shoulder-width apart, bar across your upper traps. '
         'Brace your core, take a breath, and sit back and down, keeping your chest up. '
@@ -710,9 +1006,15 @@ final exerciseLibrary = <Exercise>[
     id: 'romanian_deadlift',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Romanian Deadlift',
+    videoUrl: 'https://www.youtube.com/watch?v=_oyxCn2iSjU',
     primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.back],
+    secondaryMuscles: [MuscleGroup.lowerBack, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
     equipment: Equipment.barbell,
+    movementPattern: MovementPattern.hinge,
+    movementType: 'Compound',
+    mechanic: 'Strength',
+    force: 'Pull',
     instructions:
         'Stand holding a barbell at hip height, feet hip-width apart. '
         'Hinge at the hips, pushing them back as you lower the bar down your legs. '
@@ -723,8 +1025,9 @@ final exerciseLibrary = <Exercise>[
     id: 'smith_squat',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Smith Machine Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=vlEWja5L-g8',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    secondaryMuscles: [MuscleGroup.hamstrings],
     equipment: Equipment.machine,
     instructions:
         'Set the bar across your upper traps and place your feet slightly forward of the bar. '
@@ -736,8 +1039,9 @@ final exerciseLibrary = <Exercise>[
     id: 'smith_rdl',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Smith Machine Romanian Deadlift',
+    videoUrl: 'https://www.youtube.com/watch?v=pwGLw2xJCGw',
     primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.back],
+    secondaryMuscles: [MuscleGroup.lowerBack],
     equipment: Equipment.machine,
     instructions:
         'Stand holding the Smith bar at hip height, feet hip-width apart. '
@@ -748,6 +1052,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'leg_extension',
     name: 'Leg Extension',
+    videoUrl: 'https://www.youtube.com/watch?v=d3d2yz7V26c',
     primaryMuscles: [MuscleGroup.quads],
     secondaryMuscles: [],
     equipment: Equipment.machine,
@@ -761,8 +1066,9 @@ final exerciseLibrary = <Exercise>[
     id: 'leg_press',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
     name: 'Leg Press',
-    primaryMuscles: [MuscleGroup.quads],
-    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.hamstrings],
+    videoUrl: 'https://www.youtube.com/watch?v=B6rGDcfyPto',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
     equipment: Equipment.machine,
     instructions:
         'Sit in the leg press machine with feet shoulder-width apart on the platform. '
@@ -773,8 +1079,9 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'leg_curl',
     name: 'Leg Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=3gZm9wGTsEo',
     primaryMuscles: [MuscleGroup.hamstrings],
-    secondaryMuscles: [],
+    secondaryMuscles: [MuscleGroup.calves],
     equipment: Equipment.machine,
     instructions:
         'Lie face down on the leg curl machine with the pad just above your heels. '
@@ -785,6 +1092,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'calf_raise',
     name: 'Calf Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=4HQ8Am9IuME',
     primaryMuscles: [MuscleGroup.calves],
     secondaryMuscles: [],
     equipment: Equipment.bodyweight,
@@ -797,6 +1105,7 @@ final exerciseLibrary = <Exercise>[
   const Exercise(
     id: 'smith_calf_raise',
     name: 'Standing Calf Raise (Smith)',
+    videoUrl: 'https://www.youtube.com/watch?v=FNdI5TynYxs',
     primaryMuscles: [MuscleGroup.calves],
     secondaryMuscles: [],
     equipment: Equipment.machine,
@@ -810,8 +1119,10 @@ final exerciseLibrary = <Exercise>[
     id: 'db_walking_lunge',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Dumbbell Walking Lunge',
+    videoUrl: 'https://www.youtube.com/watch?v=_DLIS8SySzs',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
     equipment: Equipment.dumbbell,
     instructions:
         'Hold dumbbells at your sides and step forward into a lunge, lowering your back knee toward the floor. '
@@ -823,8 +1134,10 @@ final exerciseLibrary = <Exercise>[
     id: 'db_step_up',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Dumbbell Step-Up',
+    videoUrl: 'https://www.youtube.com/watch?v=hgkk12L_Umk',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
     equipment: Equipment.dumbbell,
     instructions:
         'Hold dumbbells at your sides facing a bench or box. '
@@ -836,8 +1149,10 @@ final exerciseLibrary = <Exercise>[
     id: 'lunge',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Lunge',
+    videoUrl: 'https://www.youtube.com/watch?v=Pwsn3HR4L90',
     primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
-    secondaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
     equipment: Equipment.bodyweight,
     instructions:
         'Stand with feet together. Step one foot forward and lower your back knee toward the floor. '
@@ -845,19 +1160,934 @@ final exerciseLibrary = <Exercise>[
         'Push through the front heel to return to standing. Alternate legs each rep. '
         'Keep your torso upright throughout.',
   ),
+  const Exercise(
+    id: 'front_squat',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Front Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=v-mQm_droHg',
+    primaryMuscles: [MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.core, MuscleGroup.upperBack],
+    stabilizerMuscles: [MuscleGroup.obliques],
+    equipment: Equipment.barbell,
+    instructions:
+        'Rack the bar across the front of your shoulders, elbows high, fingertips lightly under the bar. '
+        'Squat down keeping your torso as upright as possible, hips below your knees at the bottom. '
+        'Drive through your heels to stand back up. The front-loaded bar demands more core and upper-back tightness than a back squat.',
+  ),
+  const Exercise(
+    id: 'hack_squat',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Hack Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=-lAnEGH2blE',
+    primaryMuscles: [MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.hamstrings],
+    equipment: Equipment.machine,
+    instructions:
+        'Set your back and shoulders against the pads, feet shoulder-width on the platform. '
+        'Release the safety handles and lower until your knees reach about 90°. '
+        'Drive through your heels to press back up. The fixed path lets you push quads hard with less balance demand.',
+  ),
+  const Exercise(
+    id: 'bulgarian_split_squat',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
+    name: 'Bulgarian Split Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=kkdmHTASZg8',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles, MuscleGroup.core, MuscleGroup.obliques],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Rest the top of one foot on a bench behind you, holding a dumbbell in each hand. '
+        'Lower straight down until your back knee nearly touches the floor. '
+        'Drive through your front heel to stand back up. Complete all reps on one leg before switching.',
+  ),
+  const Exercise(
+    id: 'trap_bar_deadlift',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Trap Bar Deadlift',
+    videoUrl: 'https://www.youtube.com/watch?v=EsqwERaSTMI',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes, MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.lowerBack, MuscleGroup.upperTraps, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.barbell,
+    instructions:
+        'Stand inside the trap bar with feet hip-width apart, gripping the handles at your sides. '
+        'Brace your core and drive through the floor to stand up, keeping the bar close to your body. '
+        'Lock out hips and knees at the top, then lower back down by hinging at the hips first. '
+        'The neutral grip and centered load make this friendlier on the lower back than a straight-bar deadlift.',
+  ),
+  const Exercise(
+    id: 'seated_calf_raise',
+    name: 'Seated Calf Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=ORY-ke6vcgk',
+    primaryMuscles: [MuscleGroup.calves],
+    secondaryMuscles: [],
+    equipment: Equipment.machine,
+    instructions:
+        'Sit with the balls of your feet on the platform and the pad resting across your lower thighs. '
+        'Lower your heels as far as comfortable for a full stretch. '
+        'Press through the balls of your feet to raise your heels as high as possible, squeezing at the top.',
+  ),
 
   // ── Full Gym: Core ───────────────────────────────────────────────────────────
   const Exercise(
     id: 'crunch',
     goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
     name: 'Crunch',
-    primaryMuscles: [MuscleGroup.core],
-    secondaryMuscles: [],
+    videoUrl: 'https://www.youtube.com/watch?v=GWIEON0VSaY',
+    primaryMuscles: [MuscleGroup.abs],
+    secondaryMuscles: [MuscleGroup.obliques],
     equipment: Equipment.bodyweight,
     instructions:
         'Lie on your back with knees bent, feet flat on the floor. '
         'Place hands lightly behind your head — do not pull on your neck. '
         'Curl your upper back off the floor by contracting your abs. '
         'Pause at the top, then lower with control. Keep your lower back on the floor throughout.',
+  ),
+  const Exercise(
+    id: 'hanging_leg_raise',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.strength],
+    name: 'Hanging Leg Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=Pr1ieGZ5atk',
+    primaryMuscles: [MuscleGroup.abs, MuscleGroup.hipFlexors],
+    secondaryMuscles: [MuscleGroup.obliques, MuscleGroup.forearms],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Hang from a pull-up bar with arms extended. '
+        'Keeping your legs straight, raise them until roughly parallel with the floor, driving with your abs, not momentum. '
+        'Lower with control back to a full hang. Bend the knees for an easier regression.',
+  ),
+  const Exercise(
+    id: 'hanging_knee_raise',
+    name: 'Hanging Knee Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=Pr1ieGZ5atk',
+    primaryMuscles: [MuscleGroup.abs, MuscleGroup.hipFlexors],
+    secondaryMuscles: [MuscleGroup.obliques, MuscleGroup.forearms],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Hang from a pull-up bar with arms extended. '
+        'Curl your knees up toward your chest by contracting your abs, keeping the motion controlled. '
+        'Lower back to a full hang without swinging. A good regression before hanging leg raises.',
+  ),
+  const Exercise(
+    id: 'cable_crunch',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.muscleGain, FitnessGoal.fatLoss],
+    name: 'Cable Crunch',
+    videoUrl: 'https://www.youtube.com/watch?v=aBd6T01PBqw',
+    primaryMuscles: [MuscleGroup.abs],
+    secondaryMuscles: [MuscleGroup.obliques],
+    equipment: Equipment.cable,
+    instructions:
+        'Kneel below a high cable with a rope attachment, holding the ends by your head. '
+        'Crunch down by rounding your spine and bringing your elbows toward your knees, driving with your abs. '
+        'Return with control to the start. Keep your hips mostly still — the movement comes from your spine.',
+  ),
+  const Exercise(
+    id: 'side_plank',
+    name: 'Side Plank',
+    videoUrl: 'https://www.youtube.com/watch?v=0M-erHBl48U',
+    primaryMuscles: [MuscleGroup.obliques],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.glutes, MuscleGroup.shoulders],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Lie on your side, propped up on one forearm directly under your shoulder. '
+        'Lift your hips until your body forms a straight line from head to feet. '
+        'Hold the position, keeping your core braced. Switch sides after the set.',
+  ),
+  const Exercise(
+    id: 'ab_wheel_rollout',
+    goals: [FitnessGoal.generalFitness, FitnessGoal.strength],
+    name: 'Ab Wheel Rollout',
+    videoUrl: 'https://www.youtube.com/watch?v=5I3LgiumTJM',
+    primaryMuscles: [MuscleGroup.abs],
+    secondaryMuscles: [MuscleGroup.lats, MuscleGroup.shoulders, MuscleGroup.triceps],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Kneel on the floor holding the ab wheel with both hands, wheel on the ground in front of you. '
+        'Slowly roll forward, extending your body as far as you can without your hips sagging. '
+        'Brace your core and pull back to the start. Reduce the range of motion if needed to keep your back flat.',
+  ),
+
+  // ── Full Gym: Athletic & Conditioning ─────────────────────────────────────────
+  const Exercise(
+    id: 'sled_push',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss],
+    name: 'Sled Push',
+    videoUrl: 'https://www.youtube.com/watch?v=YJbKlXj4WhI',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves, MuscleGroup.core, MuscleGroup.shoulders],
+    stabilizerMuscles: [MuscleGroup.forearms],
+    equipment: Equipment.machine,
+    instructions:
+        'Load the sled and grip the high or low handles, arms extended. '
+        'Drive through the balls of your feet in short, powerful steps to push the sled forward. '
+        'Keep your chest up and core braced. Push for the prescribed distance or time.',
+  ),
+  const Exercise(
+    id: 'sled_pull',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss],
+    name: 'Sled Pull',
+    videoUrl: 'https://www.youtube.com/watch?v=f6Fy-oOTFs0',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.quads, MuscleGroup.back, MuscleGroup.biceps, MuscleGroup.forearms],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.machine,
+    instructions:
+        'Attach a rope or straps to the sled and face it, gripping the attachment at your sides. '
+        'Walk backward, pulling the sled toward you hand-over-hand or by walking, keeping tension throughout. '
+        'Keep your core braced and back flat. Pull for the prescribed distance or time.',
+  ),
+  const Exercise(
+    id: 'farmers_carry',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss, FitnessGoal.strength],
+    name: "Farmer's Carry",
+    videoUrl: 'https://www.youtube.com/watch?v=u6PNjgn1ocM',
+    primaryMuscles: [MuscleGroup.forearms, MuscleGroup.upperTraps],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.shoulders, MuscleGroup.glutes, MuscleGroup.calves],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Pick up a heavy dumbbell in each hand, standing tall with shoulders back. '
+        'Walk forward for the prescribed distance or time, keeping your core braced and grip tight. '
+        'Avoid leaning to either side. Set the weights down with control.',
+  ),
+  const Exercise(
+    id: 'battle_ropes',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss],
+    name: 'Battle Ropes',
+    videoUrl: 'https://www.youtube.com/watch?v=FInbOExDeU0',
+    primaryMuscles: [MuscleGroup.shoulders, MuscleGroup.arms],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.upperBack],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.machine,
+    instructions:
+        'Anchor the ropes and hold one end in each hand, standing with a slight knee bend. '
+        'Alternate whipping each arm up and down as hard as possible, keeping the waves consistent. '
+        'Keep your core braced throughout. Work for the prescribed time.',
+  ),
+  const Exercise(
+    id: 'box_jumps',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss],
+    name: 'Box Jumps',
+    videoUrl: 'https://www.youtube.com/watch?v=IgB8NkJ5Xpc',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves, MuscleGroup.core],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    instructions:
+        'Stand facing the box with feet shoulder-width apart. '
+        'Swing your arms and jump explosively onto the box, landing softly with knees bent. '
+        'Stand fully upright on top, then step back down — do not jump down. Reset before each rep.',
+  ),
+  const Exercise(
+    id: 'broad_jumps',
+    name: 'Broad Jumps',
+    videoUrl: 'https://www.youtube.com/watch?v=CpmTk9kmdm8',
+    primaryMuscles: [MuscleGroup.glutes, MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.calves, MuscleGroup.core],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.endurance],
+    instructions:
+        'Stand with feet shoulder-width apart, arms back to load the jump. '
+        'Swing your arms forward and jump as far horizontally as possible, landing softly with knees bent. '
+        'Stick the landing before resetting for the next rep.',
+  ),
+  const Exercise(
+    id: 'agility_ladder',
+    name: 'Agility Ladder',
+    videoUrl: 'https://www.youtube.com/watch?v=z1OhMhCZa8I',
+    primaryMuscles: [MuscleGroup.calves, MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.hamstrings, MuscleGroup.core],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.endurance],
+    instructions:
+        'Lay the ladder flat on the ground. Run through it using quick, light footwork patterns '
+        '(e.g. two-feet-in-each-box, lateral shuffles, in-and-outs). '
+        'Stay on the balls of your feet and keep your steps quick and precise rather than fast and sloppy.',
+  ),
+  const Exercise(
+    id: 'med_ball_slams',
+    goals: [FitnessGoal.endurance, FitnessGoal.fatLoss],
+    name: 'Medicine Ball Slams',
+    videoUrl: 'https://www.youtube.com/watch?v=lsMGmkvzFsE',
+    primaryMuscles: [MuscleGroup.core, MuscleGroup.lats],
+    secondaryMuscles: [MuscleGroup.shoulders, MuscleGroup.triceps, MuscleGroup.glutes],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.dumbbell,
+    instructions:
+        'Stand with feet shoulder-width apart, holding the medicine ball overhead. '
+        'Slam the ball down into the floor as hard as possible by driving through your core. '
+        'Catch the bounce (or pick it back up) and reset for the next rep.',
+  ),
+  const Exercise(
+    id: 'med_ball_throws',
+    name: 'Medicine Ball Throws',
+    videoUrl: 'https://www.youtube.com/watch?v=c7fB-K8Ih54',
+    primaryMuscles: [MuscleGroup.chest, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.core, MuscleGroup.glutes],
+    stabilizerMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.dumbbell,
+    goals: [FitnessGoal.endurance],
+    instructions:
+        'Stand facing a solid wall, holding the medicine ball at chest height. '
+        'Explosively throw the ball into the wall by extending through your chest and arms, then catch the rebound. '
+        'Reset your stance between reps and keep the throws powerful and controlled.',
+  ),
+
+  // ─── Mobility & Movement Prep ─────────────────────────────────────────────
+  const Exercise(
+    id: 'ankle_rocks',
+    name: 'Ankle Rocks (Knee Over Toe)',
+    videoUrl: 'https://www.youtube.com/watch?v=CU20QgyjHUs',
+    primaryMuscles: [MuscleGroup.ankles],
+    secondaryMuscles: [MuscleGroup.calves],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Kneel with one foot planted flat in front of you. Rock your knee forward over your toes, '
+        'keeping your heel glued to the floor. Move through as much range as you can without the heel lifting.',
+  ),
+  const Exercise(
+    id: 'banded_ankle_distraction',
+    name: 'Banded Ankle Distraction',
+    videoUrl: 'https://www.youtube.com/watch?v=iQqwpln_aEo',
+    primaryMuscles: [MuscleGroup.ankles],
+    secondaryMuscles: [MuscleGroup.calves],
+    equipment: Equipment.band,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Loop a band around a low anchor and your ankle so it pulls the joint backward. '
+        'Rock your knee forward over your toes for reps, letting the band open up the front of the ankle.',
+  ),
+  const Exercise(
+    id: 'tibialis_raise',
+    name: 'Tibialis Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=jJoeXumQUNU',
+    primaryMuscles: [MuscleGroup.tibialis],
+    secondaryMuscles: [MuscleGroup.calves],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lean your back against a wall with heels a foot or two out in front of you. '
+        'Lift your toes and forefoot toward your shins as high as possible, then lower with control.',
+  ),
+  const Exercise(
+    id: 'single_leg_calf_raise',
+    name: 'Single Leg Calf Raise',
+    videoUrl: 'https://www.youtube.com/watch?v=ElcvJ0kjt6c',
+    primaryMuscles: [MuscleGroup.calves],
+    secondaryMuscles: [MuscleGroup.ankles, MuscleGroup.feet],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Balance on one foot, ideally with your heel hanging off a step for full range. '
+        'Rise onto your toes, pause at the top, then lower under control until you feel a stretch in the calf.',
+  ),
+  const Exercise(
+    id: 'toe_yoga',
+    name: 'Toe Yoga',
+    videoUrl: 'https://www.youtube.com/watch?v=QkrwfbtUzyU',
+    primaryMuscles: [MuscleGroup.feet],
+    secondaryMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sitting or standing barefoot, practice lifting just your big toe while the other four stay down, '
+        'then reverse it. Work on spreading your toes apart and controlling each one independently.',
+  ),
+  const Exercise(
+    id: 'short_foot_exercise',
+    name: 'Short Foot Exercise',
+    videoUrl: 'https://www.youtube.com/watch?v=mRC_3U2XBP0',
+    primaryMuscles: [MuscleGroup.feet],
+    secondaryMuscles: [MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Standing barefoot, without curling your toes, draw the ball of your foot toward your heel to '
+        'create a short dome under your arch. Hold for a few seconds, release, and repeat.',
+  ),
+  const Exercise(
+    id: 'single_leg_balance',
+    name: 'Single Leg Balance',
+    videoUrl: 'https://www.youtube.com/watch?v=IF1PymZNN0k',
+    primaryMuscles: [MuscleGroup.ankles, MuscleGroup.feet],
+    secondaryMuscles: [MuscleGroup.calves, MuscleGroup.glutes, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Stand on one foot with a soft bend in the knee, arms relaxed at your sides. '
+        'Hold as long as you can with good posture; progress by closing your eyes once it gets easy.',
+  ),
+  const Exercise(
+    id: 'atg_split_squat',
+    name: 'ATG Split Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=bHoCPnoHVLk',
+    primaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hipFlexors, MuscleGroup.calves, MuscleGroup.ankles],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.core, MuscleGroup.obliques],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From a rear-foot-elevated split stance, sink straight down letting your front knee travel well past your toes. '
+        'Keep your heel down and torso tall, going as deep as your ankle and knee comfortably allow.',
+  ),
+  const Exercise(
+    id: 'spanish_squat',
+    name: 'Spanish Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=hgFxm5KIF7M',
+    primaryMuscles: [MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.core],
+    equipment: Equipment.band,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Loop a band around a low anchor and behind both knees, standing tall so the band pulls you back. '
+        'Sit down and back against the band tension with shins staying near vertical, then rise back up.',
+  ),
+  const Exercise(
+    id: 'reverse_nordic_curl',
+    name: 'Reverse Nordic Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=PvJDjcfZe1c',
+    primaryMuscles: [MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.hipFlexors, MuscleGroup.core],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Kneel with hips locked long and a partner or anchor pinning your feet down. '
+        'Lean straight back from the knees as far as you can control, then pull yourself back up.',
+  ),
+  const Exercise(
+    id: 'terminal_knee_extension',
+    name: 'Terminal Knee Extension',
+    videoUrl: 'https://www.youtube.com/watch?v=n2l7LAgz7-E',
+    primaryMuscles: [MuscleGroup.quads],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
+    equipment: Equipment.band,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Anchor a band at knee height behind you and loop it around the back of your knee, standing with a slight bend. '
+        'Straighten the knee fully against the band resistance, squeezing the quad at lockout, then return.',
+  ),
+  const Exercise(
+    id: 'peterson_step_up',
+    name: 'Peterson Step Up',
+    videoUrl: 'https://www.youtube.com/watch?v=jigz-YF1dzU',
+    primaryMuscles: [MuscleGroup.quads],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.calves],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Stand facing a step with one foot planted on it. Drive through the elevated heel to lift up, '
+        'leading with the knee traveling forward, then lower back down slowly and under control.',
+  ),
+  const Exercise(
+    id: 'hip_cars',
+    name: 'Hip CARs (Controlled Articular Rotations)',
+    videoUrl: 'https://www.youtube.com/watch?v=zbH4XmSREoc',
+    primaryMuscles: [MuscleGroup.hips],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.hipFlexors, MuscleGroup.adductors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Standing tall holding something for balance, brace your core and slowly circle one knee through '
+        'the largest pain-free range you can — out, up, back, and around. Move as slowly as possible.',
+  ),
+  const Exercise(
+    id: 'hip_90_90_switch',
+    name: '90/90 Hip Switches',
+    videoUrl: 'https://www.youtube.com/watch?v=HUZimFZJZWU',
+    primaryMuscles: [MuscleGroup.hips],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.adductors, MuscleGroup.hipFlexors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sit with both knees bent at 90 degrees, one in front and one out to the side. '
+        'Lift both knees and rotate to switch which leg is in front, staying tall through the torso.',
+  ),
+  const Exercise(
+    id: 'worlds_greatest_stretch',
+    name: "World's Greatest Stretch",
+    videoUrl: 'https://www.youtube.com/watch?v=-CiWQ2IvY34',
+    primaryMuscles: [MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From a deep lunge, plant both hands inside your front foot. Rotate your torso and reach the same-side arm '
+        'up toward the ceiling, then return the hand down and straighten the front leg for a hamstring stretch.',
+  ),
+  const Exercise(
+    id: 'couch_stretch',
+    name: 'Couch Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=vvujcKWSpDM',
+    primaryMuscles: [MuscleGroup.hipFlexors],
+    secondaryMuscles: [MuscleGroup.quads],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Kneel with your back foot up against a wall or couch, shin vertical, front foot planted ahead of you. '
+        'Squeeze the glute on the back leg and drive your hips forward until you feel a stretch through the quad and hip flexor.',
+  ),
+  const Exercise(
+    id: 'deep_squat_hold',
+    name: 'Deep Squat Hold',
+    videoUrl: 'https://www.youtube.com/watch?v=jh48DEB6XI0',
+    primaryMuscles: [MuscleGroup.hips, MuscleGroup.ankles],
+    secondaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes, MuscleGroup.adductors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sink into the bottom of a bodyweight squat with feet flat and chest tall, using your elbows to gently '
+        'press your knees outward. Hold and breathe, working to relax deeper into the position over time.',
+  ),
+  const Exercise(
+    id: 'pigeon_stretch',
+    name: 'Pigeon Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=op-eDU9eNqM',
+    primaryMuscles: [MuscleGroup.glutes, MuscleGroup.hips],
+    secondaryMuscles: [MuscleGroup.hipFlexors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From all fours, bring one knee forward behind your wrist with the shin angled across your body, '
+        'and extend the back leg straight behind you. Fold forward over the front leg to deepen the glute stretch.',
+  ),
+  const Exercise(
+    id: 'hip_airplane',
+    name: 'Hip Airplane',
+    videoUrl: 'https://www.youtube.com/watch?v=RQyUBAr0LzI',
+    primaryMuscles: [MuscleGroup.gluteMedius, MuscleGroup.hips],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Balance on one leg with a slight hinge at the hip, arms out for balance. '
+        'Rotate your torso and free hip open and closed over the standing leg, keeping the standing knee stable.',
+  ),
+  const Exercise(
+    id: 'cossack_squat',
+    name: 'Cossack Squat',
+    videoUrl: 'https://www.youtube.com/watch?v=shYSWbqBJPM',
+    primaryMuscles: [MuscleGroup.adductors, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.quads, MuscleGroup.hamstrings, MuscleGroup.ankles],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.core, MuscleGroup.obliques],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Take a wide stance and shift your weight into one bent leg, sinking your hips down and back '
+        'while the other leg stays straight with the heel down. Push back to center and repeat on the other side.',
+  ),
+  const Exercise(
+    id: 'jefferson_curl',
+    name: 'Jefferson Curl',
+    videoUrl: 'https://www.youtube.com/watch?v=_C9CdHrXmww',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.lowerBack],
+    secondaryMuscles: [MuscleGroup.calves, MuscleGroup.upperBack],
+    equipment: Equipment.dumbbell,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Standing on a raised platform holding a light weight, slowly round your spine forward one vertebra at a time, '
+        'letting the weight pull you toward your toes. Reverse the curl to stand back up, rebuilding the spine from the bottom up.',
+  ),
+  const Exercise(
+    id: 'single_leg_rdl_reach',
+    name: 'Single Leg RDL Reach',
+    videoUrl: 'https://www.youtube.com/watch?v=clrwEZ7HX28',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.calves],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Balance on one leg with a soft knee bend. Hinge at the hip, reaching your hands toward the floor '
+        'as your back leg extends behind you in a straight line, then return to standing with control.',
+  ),
+  const Exercise(
+    id: 'standing_hamstring_stretch',
+    name: 'Standing Hamstring Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=B0jl9k3ImKU',
+    primaryMuscles: [MuscleGroup.hamstrings],
+    secondaryMuscles: [MuscleGroup.calves, MuscleGroup.lowerBack],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Prop one heel up on a low surface with the leg straight and toes pulled back. '
+        'Hinge forward from the hips with a flat back until you feel a stretch through the back of the leg.',
+  ),
+  const Exercise(
+    id: 'fire_hydrant',
+    name: 'Fire Hydrant',
+    videoUrl: 'https://www.youtube.com/watch?v=IRkRgk2Gc1E',
+    primaryMuscles: [MuscleGroup.gluteMedius, MuscleGroup.hipAbductors],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'On all fours, keep your knee bent at 90 degrees and lift it out to the side to hip height, '
+        'without rotating your torso. Lower with control and repeat for reps before switching sides.',
+  ),
+  const Exercise(
+    id: 'frog_pump',
+    name: 'Frog Pump',
+    videoUrl: 'https://www.youtube.com/watch?v=x0cC09aPeq0',
+    primaryMuscles: [MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.adductors, MuscleGroup.hamstrings],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lying on your back, bring the soles of your feet together with knees dropped open wide. '
+        'Drive your hips up by squeezing your glutes, pause at the top, then lower with control.',
+  ),
+  const Exercise(
+    id: 'single_leg_glute_bridge',
+    name: 'Single Leg Glute Bridge',
+    videoUrl: 'https://www.youtube.com/watch?v=p-XVfkvtUPY',
+    primaryMuscles: [MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lying on your back with one foot planted and the other leg extended straight, drive through the planted heel '
+        'to lift your hips until your body forms a straight line, then lower with control.',
+  ),
+  const Exercise(
+    id: 'cat_cow',
+    name: 'Cat Cow',
+    videoUrl: 'https://www.youtube.com/watch?v=hPwscw6O6MA',
+    primaryMuscles: [MuscleGroup.lowerBack],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.upperBack],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'On all fours, alternate between arching your back and dropping your belly toward the floor while lifting your gaze (cow), '
+        'and rounding your spine toward the ceiling while tucking your chin (cat). Move slowly with your breath.',
+  ),
+  const Exercise(
+    id: 'thread_the_needle',
+    name: 'Thread The Needle',
+    videoUrl: 'https://www.youtube.com/watch?v=SkQhKf74nZk',
+    primaryMuscles: [MuscleGroup.upperBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.chest],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From all fours, slide one arm underneath your body and rotate your chest down toward the floor. '
+        'Feel the stretch through your upper back and shoulder, then rotate back and reach that arm toward the ceiling.',
+  ),
+  const Exercise(
+    id: 'thoracic_rotation',
+    name: 'Thoracic Rotation',
+    videoUrl: 'https://www.youtube.com/watch?v=76TrGccD9r4',
+    primaryMuscles: [MuscleGroup.upperBack],
+    secondaryMuscles: [MuscleGroup.obliques],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'On all fours or side-lying with knees stacked, place one hand behind your head and rotate your elbow '
+        'up toward the ceiling, following it with your eyes. Rotate only through your upper back, not your hips.',
+  ),
+  const Exercise(
+    id: 'thoracic_extension_foam_roller',
+    name: 'Thoracic Extension Over Foam Roller',
+    videoUrl: 'https://www.youtube.com/watch?v=bFceickJ6xM',
+    primaryMuscles: [MuscleGroup.upperBack],
+    secondaryMuscles: [MuscleGroup.chest],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lie back over a foam roller placed horizontally under your upper back, feet flat and hands behind your head. '
+        'Let your upper back extend gently over the roller, then curl back up. Keep your low back neutral throughout.',
+  ),
+  const Exercise(
+    id: 'childs_pose',
+    name: "Child's Pose",
+    videoUrl: 'https://www.youtube.com/watch?v=6USdGiJ1BaA',
+    primaryMuscles: [MuscleGroup.back],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Kneel and sit your hips back toward your heels, folding your torso forward and reaching your arms out in front. '
+        'Relax into the stretch through your low back, lats, and shoulders, breathing deeply.',
+  ),
+  const Exercise(
+    id: 'shoulder_cars',
+    name: 'Shoulder CARs (Controlled Articular Rotations)',
+    videoUrl: 'https://www.youtube.com/watch?v=2hyNG1U5wYs',
+    primaryMuscles: [MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.upperBack, MuscleGroup.chest],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Standing tall with your core braced, slowly circle one arm through the largest pain-free range possible — '
+        'keeping the rest of your body still so all the motion comes from the shoulder joint itself.',
+  ),
+  const Exercise(
+    id: 'shoulder_dislocates',
+    name: 'Shoulder Dislocates',
+    videoUrl: 'https://www.youtube.com/watch?v=WXP05GGFkrU',
+    primaryMuscles: [MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.chest, MuscleGroup.upperBack],
+    equipment: Equipment.band,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Hold a band or PVC pipe with a wide overhand grip in front of your thighs. '
+        'Keeping your arms straight, raise it overhead and continue the arc down behind your body, then reverse back to the front.',
+  ),
+  const Exercise(
+    id: 'wall_slide',
+    name: 'Wall Slide',
+    videoUrl: 'https://www.youtube.com/watch?v=eI7IHxvhA3k',
+    primaryMuscles: [MuscleGroup.shoulders, MuscleGroup.upperBack],
+    secondaryMuscles: [MuscleGroup.rearDelts, MuscleGroup.upperTraps],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Stand with your back, head, forearms, and hands against a wall in a goalpost position. '
+        'Slide your arms up overhead while keeping contact with the wall, then slide back down with control.',
+  ),
+  const Exercise(
+    id: 'dead_hang',
+    name: 'Dead Hang',
+    videoUrl: 'https://www.youtube.com/watch?v=g0I7Jv3oqKw',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.forearms],
+    secondaryMuscles: [MuscleGroup.shoulders, MuscleGroup.upperBack],
+    stabilizerMuscles: [MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Hang from a pull-up bar with a relaxed grip, letting your shoulders and spine fully decompress. '
+        'Keep breathing steadily and hold for time, building up duration as your grip and shoulders adapt.',
+  ),
+  const Exercise(
+    id: 'scapular_pull_up',
+    name: 'Scapular Pull Up',
+    videoUrl: 'https://www.youtube.com/watch?v=-ZIpSoTRsuE',
+    primaryMuscles: [MuscleGroup.lats, MuscleGroup.midBack],
+    secondaryMuscles: [MuscleGroup.upperTraps, MuscleGroup.rearDelts],
+    stabilizerMuscles: [MuscleGroup.forearms, MuscleGroup.core],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Hang from a pull-up bar with straight arms. Without bending your elbows, pull your shoulder blades '
+        'down and together to lift your body slightly, then relax back to a full hang.',
+  ),
+  const Exercise(
+    id: 'doorway_stretch',
+    name: 'Doorway Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=h4M4XmCBFd8',
+    primaryMuscles: [MuscleGroup.chest],
+    secondaryMuscles: [MuscleGroup.frontDelts, MuscleGroup.biceps],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Place your forearm on a doorframe with your elbow bent to 90 degrees. '
+        'Step through the doorway until you feel a stretch across your chest and front shoulder, then switch sides.',
+  ),
+  const Exercise(
+    id: 'pec_minor_stretch',
+    name: 'Foam Roller Pec Opener',
+    videoUrl: 'https://www.youtube.com/watch?v=18PAHiETs50',
+    primaryMuscles: [MuscleGroup.chest],
+    secondaryMuscles: [MuscleGroup.frontDelts],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lie lengthwise along a foam roller with your head and hips supported, feet flat on the floor. '
+        'Let your arms fall open out to the sides, allowing gravity to open up your chest and front shoulders.',
+  ),
+  const Exercise(
+    id: 'wrist_cars',
+    name: 'Wrist CARs (Controlled Articular Rotations)',
+    videoUrl: 'https://www.youtube.com/watch?v=KdM1KlmVgek',
+    primaryMuscles: [MuscleGroup.wrists],
+    secondaryMuscles: [MuscleGroup.forearms],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Extend one arm out and slowly circle your wrist through its full range — flexion, deviation, extension, '
+        'and back — moving as slowly as possible through any tight or restricted spots.',
+  ),
+  const Exercise(
+    id: 'wrist_flexor_stretch',
+    name: 'Wrist Flexor Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=NR2ZjOqiHz8',
+    primaryMuscles: [MuscleGroup.forearms],
+    secondaryMuscles: [MuscleGroup.wrists],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Extend one arm in front of you, palm up, fingers pointing down. '
+        'Use your other hand to gently pull your fingers back toward your body until you feel a stretch along the inside of your forearm.',
+  ),
+  const Exercise(
+    id: 'wrist_extensor_stretch',
+    name: 'Wrist Extensor Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=_uINTR_7X-g',
+    primaryMuscles: [MuscleGroup.forearms],
+    secondaryMuscles: [MuscleGroup.wrists],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Extend one arm in front of you, palm down, fingers pointing down. '
+        'Use your other hand to gently press the back of your hand toward you until you feel a stretch along the top of your forearm.',
+  ),
+  const Exercise(
+    id: 'neck_cars',
+    name: 'Neck CARs (Controlled Articular Rotations)',
+    videoUrl: 'https://www.youtube.com/watch?v=tMOv18DZt9k',
+    primaryMuscles: [MuscleGroup.neck],
+    secondaryMuscles: [MuscleGroup.upperTraps],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sitting tall, slowly circle your head through its full pain-free range — chin to chest, ear to shoulder, '
+        'looking up, ear to other shoulder — moving deliberately and stopping short of any sharp discomfort.',
+  ),
+  const Exercise(
+    id: 'chin_tuck',
+    name: 'Chin Tuck',
+    videoUrl: 'https://www.youtube.com/watch?v=gIBoxQ6AlS0',
+    primaryMuscles: [MuscleGroup.neck],
+    secondaryMuscles: [MuscleGroup.upperBack],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sitting or standing tall, glide your chin straight back to create a "double chin" without tilting your head down. '
+        'Hold briefly, then release. This trains the deep neck flexors that support good posture.',
+  ),
+  const Exercise(
+    id: 'upper_trap_stretch',
+    name: 'Upper Trap Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=-r0eoFS7_5Q',
+    primaryMuscles: [MuscleGroup.upperTraps],
+    secondaryMuscles: [MuscleGroup.neck],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Sitting tall, gently tilt your ear toward your shoulder while your opposite hand reaches down toward the floor. '
+        'Hold the stretch along the side of your neck, then switch sides.',
+  ),
+  const Exercise(
+    id: 'bear_crawl',
+    name: 'Bear Crawl',
+    videoUrl: 'https://www.youtube.com/watch?v=lRolga8vTyc',
+    primaryMuscles: [MuscleGroup.core, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.quads, MuscleGroup.glutes, MuscleGroup.triceps],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Start on hands and feet with knees hovering just off the ground. Crawl forward by moving opposite hand and foot '
+        'together, keeping your hips low and back flat. Reverse the pattern to crawl backward.',
+  ),
+  const Exercise(
+    id: 'crab_reach',
+    name: 'Crab Reach',
+    videoUrl: 'https://www.youtube.com/watch?v=GzeyBUJdWw0',
+    primaryMuscles: [MuscleGroup.shoulders, MuscleGroup.glutes],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.triceps, MuscleGroup.upperBack],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From a crab position (hands and feet on the floor, chest facing up), lift your hips and reach one arm '
+        'up and back overhead, rotating your chest toward the ceiling. Return and repeat on the other side.',
+  ),
+  const Exercise(
+    id: 'inchworm',
+    name: 'Inchworm',
+    videoUrl: 'https://www.youtube.com/watch?v=aFkv2m9FTGs',
+    primaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.shoulders],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.chest, MuscleGroup.calves],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Standing tall, hinge forward and walk your hands out to a plank position. Walk your feet up to meet your hands, '
+        'keeping your legs as straight as comfortable, then stand back up and repeat.',
+  ),
+  const Exercise(
+    id: 'spiderman_stretch',
+    name: 'Spiderman Stretch',
+    videoUrl: 'https://www.youtube.com/watch?v=Uhfw9mepp9M',
+    primaryMuscles: [MuscleGroup.hips, MuscleGroup.hipFlexors],
+    secondaryMuscles: [MuscleGroup.hamstrings, MuscleGroup.glutes, MuscleGroup.upperBack],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'From a plank position, step one foot outside the same-side hand, sinking your hips low. '
+        'Hold to feel the stretch through the hip, then step back to plank and switch sides.',
+  ),
+  const Exercise(
+    id: 'scorpion_reach',
+    name: 'Scorpion Reach',
+    videoUrl: 'https://www.youtube.com/watch?v=LDBfgQlw0CE',
+    primaryMuscles: [MuscleGroup.hips, MuscleGroup.lowerBack],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.chest, MuscleGroup.obliques],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lie face down with arms out to the sides. Lift one leg and rotate it across your body toward the opposite hand, '
+        'keeping both shoulders on the floor, then return and repeat on the other side.',
+  ),
+  const Exercise(
+    id: 'dead_bug',
+    name: 'Dead Bug',
+    videoUrl: 'https://www.youtube.com/watch?v=bxn9FBrt4-A',
+    primaryMuscles: [MuscleGroup.core],
+    secondaryMuscles: [MuscleGroup.hipFlexors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lie on your back with arms reaching toward the ceiling and knees bent at 90 degrees. '
+        'Slowly lower one arm and the opposite leg toward the floor while keeping your low back pressed down, then return and switch.',
+  ),
+  const Exercise(
+    id: 'bird_dog',
+    name: 'Bird Dog',
+    videoUrl: 'https://www.youtube.com/watch?v=ZdAHe9_HeEw',
+    primaryMuscles: [MuscleGroup.core],
+    secondaryMuscles: [MuscleGroup.glutes, MuscleGroup.lowerBack, MuscleGroup.shoulders],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'On all fours, extend one arm forward and the opposite leg back until both are in line with your torso. '
+        'Hold briefly without letting your hips rotate, then return and switch sides.',
+  ),
+  const Exercise(
+    id: 'hollow_hold',
+    name: 'Hollow Hold',
+    videoUrl: 'https://www.youtube.com/watch?v=ytenqCqCIyU',
+    primaryMuscles: [MuscleGroup.core],
+    secondaryMuscles: [MuscleGroup.hipFlexors],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Lie on your back, press your low back into the floor, and lift your shoulders and legs slightly off the ground '
+        'into a shallow "banana" shape. Hold, keeping your low back pinned down the entire time.',
+  ),
+  const Exercise(
+    id: 'copenhagen_plank',
+    name: 'Copenhagen Plank',
+    videoUrl: 'https://www.youtube.com/watch?v=o053rmFZZ-I',
+    primaryMuscles: [MuscleGroup.adductors, MuscleGroup.obliques],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.glutes],
+    stabilizerMuscles: [MuscleGroup.gluteMedius, MuscleGroup.ankles],
+    equipment: Equipment.bodyweight,
+    goals: [FitnessGoal.generalFitness],
+    instructions:
+        'Prop your top foot on a bench with your body sideways, supporting yourself on your forearm. '
+        'Lift your hips so your body forms a straight line, using your inner-thigh and core to hold the position.',
+  ),
+  const Exercise(
+    id: 'suitcase_carry',
+    name: 'Suitcase Carry',
+    videoUrl: 'https://www.youtube.com/watch?v=1-mhFBfrbCw',
+    primaryMuscles: [MuscleGroup.obliques, MuscleGroup.forearms],
+    secondaryMuscles: [MuscleGroup.core, MuscleGroup.upperTraps, MuscleGroup.shoulders],
+    equipment: Equipment.dumbbell,
+    goals: [FitnessGoal.generalFitness, FitnessGoal.strength],
+    instructions:
+        'Hold a single heavy dumbbell in one hand at your side, standing tall. '
+        'Walk forward for the prescribed distance without letting your torso lean toward the loaded side.',
   ),
 ];

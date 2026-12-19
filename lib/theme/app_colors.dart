@@ -52,6 +52,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Card outline (transparent in cream, blue in royal).
   final Color cardOutline;
 
+  /// Muscle-diagram highlight color — fixed "iDemand Blue" brand color
+  /// regardless of theme, so highlighted muscles read the same in both
+  /// palettes instead of shifting with the accent. The diagram's
+  /// primary/secondary/stabilizer tiers are this one color at decreasing
+  /// opacity (100%/65%/35%), not three separate hues.
+  final Color muscleHighlight;
+
   const AppColors({
     required this.bg,
     required this.card,
@@ -68,6 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.warm,
     required this.green,
     required this.cardOutline,
+    this.muscleHighlight = const Color(0xFF007AFF),
   });
 
   static const cream = AppColors(
